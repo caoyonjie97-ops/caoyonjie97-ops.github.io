@@ -328,6 +328,48 @@
     .center-card{width:min(68vw,340px)}
     .viewport{height:clamp(520px,66dvh,640px)}
   }
+
+  /* ---------- v3: no center card — all text on three rings, cake alone in middle ---------- */
+  .ring{display:block}
+  .world{z-index:2;pointer-events:none}
+  .panel{background:rgba(255,251,246,.94);color:#64102f;backdrop-filter:none;
+    -webkit-backdrop-filter:none}
+  .ring-outer .panel{width:58px;height:58px;min-width:58px;min-height:58px;padding:0;
+    border-radius:50%;font-family:var(--serif);font-size:27px;font-weight:900;letter-spacing:0;
+    color:#fff;background:linear-gradient(145deg,var(--c1),var(--c4));
+    border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 10px 24px rgba(0,0,0,.28),0 0 22px color-mix(in srgb,var(--c1) 60%,transparent),
+      inset 0 2px 6px rgba(255,255,255,.55)}
+  .ring-middle .panel{width:120px;min-height:48px;padding:8px 10px;border-radius:999px;
+    font-size:15.5px;font-weight:700;letter-spacing:.05em;line-height:1.35;color:#64102f;
+    border:2px solid var(--c1);
+    box-shadow:0 10px 24px rgba(0,0,0,.24),0 0 20px color-mix(in srgb,var(--c1) 55%,transparent)}
+  .ring-inner .panel{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+    border-radius:50%;font-size:19px;font-weight:900;letter-spacing:0;color:#6b3a00;
+    background:linear-gradient(145deg,#fff6cf,var(--c3));border:2px solid #fff;
+    box-shadow:0 8px 20px rgba(0,0,0,.26),0 0 18px color-mix(in srgb,var(--c3) 65%,transparent),
+      inset 0 2px 5px rgba(255,255,255,.7)}
+  .viewport.open .ring-outer .orbit{animation-duration:26s}
+  .viewport.open .ring-middle .orbit{animation-duration:20s}
+  .viewport.open .ring-inner .orbit{animation-duration:15s}
+
+  .center-cake{position:absolute;left:50%;top:50%;z-index:1;pointer-events:none;
+    transform:translate(-50%,-50%) scale(.15);opacity:0;text-align:center;
+    transition:transform .85s .25s cubic-bezier(.16,1.45,.36,1),opacity .45s .25s ease}
+  .center-cake::before{content:"";position:absolute;left:50%;top:50%;width:230px;height:230px;
+    transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.85) 0%,
+      color-mix(in srgb,var(--c3) 55%,transparent) 42%,transparent 70%)}
+  .viewport.open .center-cake{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto;cursor:pointer}
+  .cake-emoji{position:relative;display:block;font-size:clamp(128px,34vw,168px);line-height:1.15;
+    filter:drop-shadow(0 18px 30px rgba(0,0,0,.42));animation:cakebob 2.6s ease-in-out infinite alternate}
+  @keyframes cakebob{from{transform:translateY(-5px) rotate(-1.2deg)}to{transform:translateY(7px) rotate(1.2deg)}}
+  @media (max-width:520px){
+    .ring-outer .panel{width:54px;height:54px;min-width:54px;min-height:54px;font-size:25px}
+    .ring-middle .panel{width:114px;font-size:14.5px}
+    .ring-inner .panel{width:42px;height:42px;min-width:42px;min-height:42px;font-size:18px}
+  }
+  @media (prefers-reduced-motion:reduce){.cake-emoji{animation:none}}
 </style>
 </head>
 <body data-festival="birthday">
@@ -346,21 +388,18 @@
     <div class="shock s2" aria-hidden="true"></div>
     <div class="shock s3" aria-hidden="true"></div>
 
+    <div class="party-bg" id="partyBg" aria-hidden="true">🎪</div>
+    <div class="party-glow" aria-hidden="true"></div>
+
+    <section class="center-cake" id="centerCake" aria-label="点中间的蛋糕再放一次烟花">
+      <span class="cake-emoji" id="cakeIcon" aria-hidden="true">🎂</span>
+    </section>
+
     <div class="world" id="world">
       <div class="ring ring-outer" id="ringOuter" aria-hidden="true"><div class="halo"></div><div class="orbit"></div></div>
       <div class="ring ring-middle" id="ringMiddle" aria-hidden="true"><div class="halo"></div><div class="orbit"></div></div>
       <div class="ring ring-inner" id="ringInner" aria-hidden="true"><div class="halo"></div><div class="orbit"></div></div>
-
-      <div class="party-bg" id="partyBg" aria-hidden="true">🎪</div>
-      <div class="party-glow" aria-hidden="true"></div>
       <div class="party-surround" id="partySurround" aria-hidden="true"></div>
-
-      <section class="center-card" id="centerCard" aria-label="贺卡内容，点它再放一次烟花">
-        <h2 id="ccTitle">亲爱的朋友，生日快乐</h2>
-        <p class="cc-blessing" id="ccBlessing"></p>
-        <div class="cc-icon" id="ccIcon" aria-hidden="true">🎂</div>
-        <p class="cc-sign" id="ccSign"></p>
-      </section>
     </div>
 
     <button class="core" id="core" aria-label="点开贺卡">
@@ -418,7 +457,7 @@
       <input id="nameInput" type="text" maxlength="16" value="亲爱的朋友" placeholder="比如：小雅" autocomplete="off" />
     </div>
     <div class="field">
-      <label for="blessingInput">祝福语（显示在标题下方）</label>
+      <label for="blessingInput">祝福语（逐句环绕在中环上）</label>
       <textarea id="blessingInput" maxlength="160" placeholder="写下想对 TA 说的话…">愿新的一岁，
 有光有暖，有人陪伴；
 所求皆如愿，所行皆坦途。
@@ -429,16 +468,12 @@
       <input id="signInput" type="text" maxlength="20" value="" placeholder="比如：—— 你的老朋友" autocomplete="off" />
     </div>
     <div class="share-box">
-      <div class="field" style="margin-bottom:12px">
-        <label for="baseLinkInput">第一步：把这张贺卡的分享链接粘贴到这里（只需粘一次）</label>
-        <input id="baseLinkInput" type="url" placeholder="粘贴分享链接" autocomplete="off" />
-      </div>
       <div class="share-row">
         <button class="btn btn-primary" id="shareBtn" type="button" style="min-height:48px;padding:0 24px">生成收卡链接</button>
         <span class="copied" id="copiedTip" aria-live="polite"></span>
       </div>
       <textarea class="share-out" id="shareOut" rows="3" readonly hidden aria-label="收卡链接"></textarea>
-      <p>分享链接就是别人点开能看到这张贺卡的那条链接：点页面右上角的分享，复制链接，粘到上面就行。你不用自己拼——点「生成收卡链接」，自动拼成完整链接并复制，你直接发微信或小红书私信。对方打开只能看、点开爆炸、听音乐，没有任何修改入口；改祝福只有你这个工作台能改。</p>
+      <p>点「生成收卡链接」，完整链接直接生成并复制好，发微信或小红书私信就行。对方打开只能看、点开爆炸、听音乐，没有任何修改入口；改祝福只有你这个工作台能改。</p>
     </div>
     <div class="row" style="margin-top:16px">
       <button class="link-btn" id="downloadBtn" type="button">保存为 HTML 文件</button>
@@ -535,59 +570,64 @@
   /* ---------------- ring radii (responsive) ---------------- */
   function sizeRings(){
     var w = viewport.clientWidth || 360;
-    var rO = Math.max(132, Math.min(w * 0.385, 272));
+    var rO = Math.max(142, Math.min(w * 0.36, 252));
     document.documentElement.style.setProperty('--rO', rO + 'px');
-    document.documentElement.style.setProperty('--rM', (rO * 0.73) + 'px');
-    document.documentElement.style.setProperty('--rI', (rO * 0.47) + 'px');
-    return { outer:rO, middle:rO * 0.73, inner:rO * 0.47 };
+    document.documentElement.style.setProperty('--rM', (rO * 0.82) + 'px');
+    document.documentElement.style.setProperty('--rI', (rO * 0.64) + 'px');
+    return { outer:rO, middle:rO * 0.82, inner:rO * 0.64 };
   }
 
   /* ---------------- build the three rings ---------------- */
-  function panel(content, angle, radius, isIcon, counterTilt){
+  function panel(content, angle, radius, counterTilt){
     var d = document.createElement('div');
     d.className = 'panel';
-    if (isIcon) d.innerHTML = ICONS[iconKey].svg; else d.textContent = content;
+    d.textContent = content;
     d.style.transform = 'translate(-50%,-50%) rotateY(' + angle + 'deg) translateZ(' + radius +
       'px) rotateX(' + counterTilt + 'deg)';
     return d;
   }
+  /* repeat the sequence in whole cycles so it reads continuously around the ring */
+  function cyclic(seq, target){
+    if (!seq.length) return seq;
+    var cycles = Math.max(1, Math.round(target / seq.length));
+    var out = [];
+    for (var i = 0; i < cycles; i++) out = out.concat(seq);
+    return out;
+  }
   function fillRing(ringId, items, radius, counterTilt){
     var orbit = $(ringId).querySelector('.orbit');
     orbit.innerHTML = '';
-    items.forEach(function(it, i){
-      orbit.appendChild(panel(it.text, (360 / items.length) * i, radius, it.icon, counterTilt));
+    items.forEach(function(text, i){
+      orbit.appendChild(panel(text, (360 / items.length) * i, radius, counterTilt));
     });
-  }
-  function repeatTo(arr, n){
-    var out = [];
-    if (!arr.length) return out;
-    while (out.length < n) out = out.concat(arr);
-    return out.slice(0, Math.max(n, arr.length));
   }
   function buildRings(){
     var R = sizeRings();
+    var title = titleInput.value.trim() || FESTIVALS[festival].title;
     var name = nameInput.value.trim() || '亲爱的朋友';
     var blessing = blessingInput.value.trim() || '生日快乐，愿你岁岁安康。';
+    var sign = signInput.value.replace(/[\s\-—–·・:：,，。.!！?？~～]/g, '');
 
-    /* outer ring: festival english + icons */
-    var words = FESTIVALS[festival].en.toUpperCase().split(' ');
-    var outerSeed = [];
-    words.forEach(function(w){ outerSeed.push({text:w}); outerSeed.push({icon:true}); });
-    outerSeed.push({text:'★'}); outerSeed.push({icon:true});
-    fillRing('ringOuter', repeatTo(outerSeed, 10), R.outer, -26);
+    /* outer ring: the title, one character per badge */
+    var titleSeq = title.replace(/\s+/g, '').split('');
+    titleSeq.push('★');
+    fillRing('ringOuter', cyclic(titleSeq, Math.round(2 * Math.PI * R.outer / 80)), R.outer, -38);
 
-    /* middle ring: the blessing, segment by segment */
-    var segs = blessing.split(/[，。；、\n]+/).map(function(s){ return s.trim(); })
-      .filter(function(s){ return s.length; }).slice(0, 10);
+    /* middle ring: the blessing, one phrase per pill */
+    var segs = [];
+    blessing.split(/[，。；、,.!?！？\n]+/).forEach(function(part){
+      var t = part.trim();
+      while (t.length > 9){ segs.push(t.slice(0, 7)); t = t.slice(7); }
+      if (t) segs.push(t);
+    });
     if (!segs.length) segs = [blessing];
-    var midSeed = segs.map(function(s){ return {text:s}; });
-    fillRing('ringMiddle', repeatTo(midSeed, 7), R.middle, 20);
+    fillRing('ringMiddle', cyclic(segs, Math.max(6, Math.min(11, Math.round(2 * Math.PI * R.middle / 122)))), R.middle, 28);
 
-    /* inner ring: name characters + icons */
-    var chars = name.split('');
-    var innerSeed = [];
-    chars.forEach(function(ch){ innerSeed.push({text:ch}); innerSeed.push({icon:true}); });
-    fillRing('ringInner', repeatTo(innerSeed, 8), R.inner, -33);
+    /* inner ring: recipient name + signature, one character per badge */
+    var innerSeq = name.replace(/\s+/g, '').split('');
+    innerSeq.push('♥');
+    if (sign){ innerSeq = innerSeq.concat(sign.split('')); innerSeq.push('♥'); }
+    fillRing('ringInner', cyclic(innerSeq, Math.round(2 * Math.PI * R.inner / 58)), R.inner, -46);
   }
 
   /* ---------------- party scene (per festival) ---------------- */
@@ -605,7 +645,7 @@
     box.innerHTML = '';
     partySpans = [];
     var w = viewport.clientWidth || 360, h = viewport.clientHeight || 600;
-    var side = Math.min(w / 2 - 46, 315);
+    var side = Math.min(w / 2 - 42, 320);
     var spread = Math.min(w * 0.19, 120);
     var items = [];
     sc.top.forEach(function(emo, i){
@@ -613,13 +653,13 @@
         size: i === 2 ? 54 : 44});
     });
     sc.left.forEach(function(emo, i){
-      items.push({emo:emo, x:-side, y:-h * 0.10 + i * h * 0.21, z:10 - i * 26, size:72 - i * 16});
+      items.push({emo:emo, x:-side, y:(i === 0 ? -h * 0.31 : h * 0.29), z:10 - i * 26, size:70 - i * 14});
     });
     sc.right.forEach(function(emo, i){
-      items.push({emo:emo, x:side, y:-h * 0.10 + i * h * 0.21, z:10 - i * 26, size:72 - i * 16});
+      items.push({emo:emo, x:side, y:(i === 0 ? -h * 0.31 : h * 0.29), z:10 - i * 26, size:70 - i * 14});
     });
-    items.push({emo:sc.bottomLeft, x:-side * 0.88, y:h * 0.37, z:26, size:64});
-    items.push({emo:sc.bottomRight, x:side * 0.88, y:h * 0.37, z:26, size:64});
+    items.push({emo:sc.bottomLeft, x:-side * 0.9, y:h * 0.39, z:26, size:62});
+    items.push({emo:sc.bottomRight, x:side * 0.9, y:h * 0.39, z:26, size:62});
     items.forEach(function(it, i){
       var item = document.createElement('div');
       item.className = 'party-item';
@@ -644,13 +684,10 @@
     var title = titleInput.value.trim() || FESTIVALS[festival].title;
     var name = nameInput.value.trim() || '亲爱的朋友';
     $('coreTitle').textContent = title;
-    $('ccTitle').textContent = name + '，' + title;
     $('coreName').textContent = name;
     $('coreSuffix').textContent = FESTIVALS[festival].scene.cover;
-    $('ccBlessing').textContent = blessingInput.value.trim() || '生日快乐，愿你岁岁安康。';
-    $('ccSign').textContent = signInput.value.trim();
     $('coreIcon').innerHTML = ICONS.heart.svg;
-    $('ccIcon').textContent = ICON_EMOJI[iconKey] || FESTIVALS[festival].scene.center;
+    $('cakeIcon').textContent = ICON_EMOJI[iconKey] || FESTIVALS[festival].scene.center;
     document.title = title + ' · 致' + name;
     buildRings(); buildScene();
     if (shareGenerated) refreshShare();
@@ -889,10 +926,10 @@
   var velRX = 0, velRY = 0;
   var surroundEl = $('partySurround');
   function renderWorld(){
-    var total = autoRY + viewRY;
-    surroundEl.style.transform = 'rotateX(' + viewRX + 'deg) rotateY(' + total + 'deg)';
+    world.style.transform = 'rotateX(' + viewRX + 'deg) rotateY(' + viewRY + 'deg)';
+    surroundEl.style.transform = 'rotateY(' + autoRY + 'deg)';
     for (var i = 0; i < partySpans.length; i++){
-      partySpans[i].style.transform = 'translate(-50%,-50%) rotateY(' + (-total) + 'deg)';
+      partySpans[i].style.transform = 'translate(-50%,-50%) rotateY(' + (-(autoRY + viewRY)) + 'deg)';
     }
   }
   (function spinLoop(){
@@ -912,8 +949,8 @@
     viewport.classList.toggle('open', open);
     toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     toggleLabel.textContent = open ? '收起贺卡' : '点开爆炸';
-    $('introText').textContent = open ? '派对开始啦，拖着转一圈看看。' : '点开它，看看会炸出什么。';
-    $('hint').textContent = open ? '拖动任意旋转 · 点中间大图再放烟花 · 双击回正' : '点信封，砰——';
+    $('introText').textContent = open ? '字都绕着蛋糕转，拖着转一圈看看。' : '点开它，看看会炸出什么。';
+    $('hint').textContent = open ? '拖动任意旋转 · 点中间蛋糕再放烟花 · 双击回正' : '点信封，砰——';
     if (open){
       viewRX = 0; viewRY = 0; velRX = 0; velRY = 0; renderWorld();
       explode(true);
@@ -959,7 +996,7 @@
   }
   viewport.addEventListener('pointerup', endDrag);
   viewport.addEventListener('pointercancel', endDrag);
-  $('centerCard').addEventListener('click', function(){
+  $('centerCake').addEventListener('click', function(){
     if (suppressCenter){ suppressCenter = false; return; }
     if (isOpen) explode(true);
   });
@@ -998,33 +1035,11 @@
   function refreshShare(){
     var out = $('shareOut');
     if (!out) return;
-    var code = encodeCard(currentCardData());
-    var baseEl = $('baseLinkInput');
-    var base = baseEl ? baseEl.value.trim() : '';
-    if (!base){ out.value = ''; return; }
-    try{
-      var u = new URL(base);
-      u.searchParams.set('view', '1');
-      u.searchParams.set('c', code);
-      u.hash = '';
-      out.value = u.toString();
-    }catch(e){
-      var sep = base.indexOf('?') >= 0 ? (/[?&]$/.test(base) ? '' : '&') : '?';
-      out.value = base + sep + 'view=1&c=' + code;
-    }
+    out.value = window.location.origin + window.location.pathname +
+      '?view=1&c=' + encodeCard(currentCardData());
   }
-  var baseLinkInput = $('baseLinkInput');
-  if (baseLinkInput) baseLinkInput.addEventListener('input', function(){
-    if (shareGenerated) refreshShare();
-  });
   var shareBtn = $('shareBtn');
   if (shareBtn) shareBtn.addEventListener('click', function(){
-    var baseEl0 = $('baseLinkInput'), tip0 = $('copiedTip');
-    if (!baseEl0 || !baseEl0.value.trim()){
-      tip0.textContent = '先把分享链接粘到上面，再点生成';
-      if (baseEl0) baseEl0.focus();
-      return;
-    }
     shareGenerated = true;
     refreshShare();
     var out = $('shareOut'), tip = $('copiedTip');
@@ -1073,5 +1088,5 @@
   renderWorld();
 })();
 </script>
-<script>addEventListener('load',()=>{document.querySelectorAll('input').forEach(i=>{if(/分享链接|粘贴/.test(i.placeholder||'')){i.value='https://caoyonjie97-ops.github.io/card.html';i.dispatchEvent(new Event('input',{bubbles:true}))}})})</script></body>
+</body>
 </html>
