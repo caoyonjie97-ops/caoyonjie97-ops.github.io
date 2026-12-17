@@ -136,7 +136,7 @@ up.onclick=()=>file.click();
 file.onchange=()=>{const f=file.files[0];if(!f)return;const r=new FileReader();
 r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');
 const sq=Math.min(img.width,img.height);
-c.width=c.height=320;c.getContext('2d').drawImage(img,(img.width-sq)/2,(img.height-sq)/2,sq,sq,0,0,320,320);
+c.width=c.height=256;c.getContext('2d').drawImage(img,(img.width-sq)/2,(img.height-sq)/2,sq,sq,0,0,256,256);
 photoHD=c.toDataURL('image/jpeg',.78);
 let best='';
 for(const sz of [192,160,144,128,112]){c.width=c.height=sz;
@@ -150,7 +150,7 @@ document.getElementById('link').value='正在生成短链接…';
 document.getElementById('linkbox').style.display='block';
 let pval=photo;
 if(photoHD){try{const b64=photoHD.split(',')[1];const chunks=[];
-for(let i=0;i<b64.length;i+=1200)chunks.push(b64.slice(i,i+1200));
+for(let i=0;i<b64.length;i+=800)chunks.push(b64.slice(i,i+800));
 const ids=await Promise.all(chunks.map(async ch=>{
 const r=await fetch('https://api.restful-api.dev/objects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'chunk',data:{c:ch}})});
 const j=await r.json();return j.id}));
