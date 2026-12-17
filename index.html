@@ -136,8 +136,8 @@ up.onclick=()=>file.click();
 file.onchange=()=>{const f=file.files[0];if(!f)return;const r=new FileReader();
 r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');
 const sq=Math.min(img.width,img.height);
-c.width=c.height=520;c.getContext('2d').drawImage(img,(img.width-sq)/2,(img.height-sq)/2,sq,sq,0,0,520,520);
-photoHD=c.toDataURL('image/jpeg',.85);
+c.width=c.height=320;c.getContext('2d').drawImage(img,(img.width-sq)/2,(img.height-sq)/2,sq,sq,0,0,320,320);
+photoHD=c.toDataURL('image/jpeg',.78);
 let best='';
 for(const sz of [192,160,144,128,112]){c.width=c.height=sz;
 c.getContext('2d').drawImage(img,(img.width-sq)/2,(img.height-sq)/2,sq,sq,0,0,sz,sz);
@@ -149,10 +149,12 @@ document.getElementById('gen').onclick=async()=>{
 document.getElementById('link').value='正在生成短链接…';
 document.getElementById('linkbox').style.display='block';
 let pval=photo;
-if(photoHD){try{const fd=new FormData();
-fd.append('source',await(await fetch(photoHD)).blob(),'photo.jpg');
-const ur=await fetch('https://freeimage.host/api/1/upload?key=6d207e02198a847aa98d0a2a901485a5',{method:'POST',body:fd});
-const uj=await ur.json();if(uj.image&&uj.image.url)pval=uj.image.url}catch(_){}}
+if(photoHD){try{const b64=photoHD.split(',')[1];const chunks=[];
+for(let i=0;i<b64.length;i+=1200)chunks.push(b64.slice(i,i+1200));
+const ids=await Promise.all(chunks.map(async ch=>{
+const r=await fetch('https://api.restful-api.dev/objects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'chunk',data:{c:ch}})});
+const j=await r.json();return j.id}));
+if(ids.every(Boolean))pval='ids:'+ids.join(',')}catch(_){}}
 const data={t:tpl,n:val('f_name')||'朋友',a:val('f_age'),m:val('f_msg')||'生日快乐，愿你眼里有光，心里有梦。',f:val('f_from'),p:pval};
 let link='';
 try{const sr=await fetch('https://api.restful-api.dev/objects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'card',data})});
@@ -219,7 +221,10 @@ if(py<H()+50&&life<300)requestAnimationFrame(step);else p.remove()})()}}
 function hint(card,txt,color){const h=document.createElement('div');h.className='hint';
 h.textContent=txt;if(color)h.style.color=color;card.appendChild(h);return h}
 
-function render(d){
+async function render(d){
+if(d.p&&d.p.startsWith('ids:')){try{const parts=await Promise.all(d.p.slice(4).split(',').map(async id=>{
+const r=await fetch('https://api.restful-api.dev/objects/'+id);const j=await r.json();return j.data.c}));
+d.p='data:image/jpeg;base64,'+parts.join('')}catch(_){d.p=''}}
 document.getElementById('studio').style.display='none';
 const card=document.getElementById('card');card.style.display='block';
 if(d.p&&!d.p.startsWith('data:')&&!d.p.startsWith('http'))d.p='data:image/jpeg;base64,'+d.p;
