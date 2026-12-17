@@ -296,6 +296,38 @@
     .stars i,.core,.core::before,.core::after,.eq i{animation:none}
     .viewport.open .orbit{animation:none}
   }
+
+  /* ---------- reference scene v2: pink radial, no starry sky, no glass card ---------- */
+  :root{--bgA:#fff5f9;--bgB:#ffc2da;--bgC:#ff8fbc;--ink:#7a1038;--inkDim:rgba(122,16,56,.74)}
+  body[data-festival="christmas"]{--bgA:#1e7048;--bgB:#0d4028;--bgC:#04220f;--ink:#fff7e6;--inkDim:rgba(255,247,230,.78)}
+  body[data-festival="newyear"]{--bgA:#2e3f9e;--bgB:#16215e;--bgC:#060c30;--ink:#fff3d6;--inkDim:rgba(255,243,214,.78)}
+  body[data-festival="spring"]{--bgA:#e0342b;--bgB:#a01310;--bgC:#5c0805;--ink:#ffe9b0;--inkDim:rgba(255,233,176,.82)}
+  body[data-festival="valentine"]{--bgA:#fff0f5;--bgB:#ffb3c9;--bgC:#ff6b9d;--ink:#7a1038;--inkDim:rgba(122,16,56,.74)}
+  body{background:radial-gradient(ellipse 95% 72% at 50% 40%,var(--bgA) 0%,var(--bgB) 55%,var(--bgC) 100%);
+    background-attachment:fixed;color:var(--ink)}
+  .stars{display:none}
+  .viewport{background:none;height:clamp(540px,68dvh,680px)}
+  .intro .en{color:var(--ink)}
+  .intro p,.hint,footer{color:var(--inkDim)}
+  .core h1{color:var(--ink);text-shadow:0 2px 0 rgba(255,255,255,.35)}
+  .core .to{color:var(--ink);font-size:clamp(15px,4.4vw,17px);font-weight:600;letter-spacing:.04em;width:min(92vw,440px)}
+  .envelope{box-shadow:0 24px 50px rgba(90,10,40,.35),inset 0 0 0 2px rgba(255,255,255,.9)}
+  .party-bg{font-size:clamp(280px,64vw,420px)}
+  .viewport.open .party-bg{opacity:.16}
+  .center-card{width:min(72vw,340px);padding:8px;background:none;border:none;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .center-card h2{background:none;color:var(--ink);-webkit-text-fill-color:var(--ink);
+    font-size:clamp(30px,8vw,42px);text-shadow:0 2px 0 rgba(255,255,255,.4),0 6px 24px rgba(255,255,255,.35)}
+  .center-card .cc-blessing{color:var(--ink);font-weight:600;margin-top:10px;
+    text-shadow:0 1px 10px rgba(255,255,255,.5)}
+  .center-card .cc-icon{font-size:clamp(118px,32vw,156px);margin-top:2px}
+  .center-card .cc-sign{color:var(--inkDim);font-weight:600}
+  .editor{color:#fff6ec}
+  .btn-ghost{color:#fff;background:rgba(30,5,20,.45)}
+  @media (max-width:520px){
+    .center-card{width:min(68vw,340px)}
+    .viewport{height:clamp(520px,66dvh,640px)}
+  }
 </style>
 </head>
 <body data-festival="birthday">
@@ -324,10 +356,9 @@
       <div class="party-surround" id="partySurround" aria-hidden="true"></div>
 
       <section class="center-card" id="centerCard" aria-label="贺卡内容，点它再放一次烟花">
-        <h2 id="ccTitle">生日快乐</h2>
-        <p class="cc-name" id="ccName">亲爱的朋友</p>
-        <div class="cc-icon" id="ccIcon" aria-hidden="true">🎂</div>
+        <h2 id="ccTitle">亲爱的朋友，生日快乐</h2>
         <p class="cc-blessing" id="ccBlessing"></p>
+        <div class="cc-icon" id="ccIcon" aria-hidden="true">🎂</div>
         <p class="cc-sign" id="ccSign"></p>
       </section>
     </div>
@@ -335,8 +366,7 @@
     <button class="core" id="core" aria-label="点开贺卡">
       <span class="envelope"><span class="core-icon" id="coreIcon"></span></span>
       <h1 id="coreTitle">生日快乐</h1>
-      <p class="to">给 <b id="coreName">亲爱的朋友</b> 的祝福</p>
-      <p class="tap">👆 点开看看</p>
+      <p class="to">给<b id="coreName">亲爱的朋友</b>的<span id="coreSuffix">生日派对</span>，点开看看</p>
     </button>
   </div>
 
@@ -388,7 +418,7 @@
       <input id="nameInput" type="text" maxlength="16" value="亲爱的朋友" placeholder="比如：小雅" autocomplete="off" />
     </div>
     <div class="field">
-      <label for="blessingInput">祝福语（显示在场景中央大图下方）</label>
+      <label for="blessingInput">祝福语（显示在标题下方）</label>
       <textarea id="blessingInput" maxlength="160" placeholder="写下想对 TA 说的话…">愿新的一岁，
 有光有暖，有人陪伴；
 所求皆如愿，所行皆坦途。
@@ -400,15 +430,15 @@
     </div>
     <div class="share-box">
       <div class="field" style="margin-bottom:12px">
-        <label for="baseLinkInput">分享链接（粘贴一次，自动拼成完整收卡链接）</label>
-        <input id="baseLinkInput" type="url" placeholder="把这张贺卡的分享链接粘贴到这里" autocomplete="off" />
+        <label for="baseLinkInput">第一步：把这张贺卡的分享链接粘贴到这里（只需粘一次）</label>
+        <input id="baseLinkInput" type="url" placeholder="粘贴分享链接" autocomplete="off" />
       </div>
       <div class="share-row">
         <button class="btn btn-primary" id="shareBtn" type="button" style="min-height:48px;padding:0 24px">生成收卡链接</button>
         <span class="copied" id="copiedTip" aria-live="polite"></span>
       </div>
       <textarea class="share-out" id="shareOut" rows="3" readonly hidden aria-label="收卡链接"></textarea>
-      <p>生成后复制发给对方即可。对方打开只能看贺卡、点开爆炸和听音乐，没有任何修改入口；改祝福只在你这个工作台里。没粘贴分享链接时，生成的是拼在链接末尾的那一段。</p>
+      <p>分享链接就是别人点开能看到这张贺卡的那条链接：点页面右上角的分享，复制链接，粘到上面就行。你不用自己拼——点「生成收卡链接」，自动拼成完整链接并复制，你直接发微信或小红书私信。对方打开只能看、点开爆炸、听音乐，没有任何修改入口；改祝福只有你这个工作台能改。</p>
     </div>
     <div class="row" style="margin-top:16px">
       <button class="link-btn" id="downloadBtn" type="button">保存为 HTML 文件</button>
@@ -469,19 +499,19 @@
 
   /* ---------------- festival templates ---------------- */
   var FESTIVALS = {
-    birthday:{scene:{bg:'🎪',center:'🎂',surround:['🎈','🎊','🎁','🪅','⭐','🎉','🎈','🍰'],burst:['🎉','🎊','🎈','⭐','💖','🍰','🎂','🎁']},label:'生日',title:'生日快乐',icon:'cake',en:'Happy Birthday',
+    birthday:{scene:{bg:'🎪',center:'🎂',top:['🎊','🎊','🎊','🎊','🎊'],left:['🎈','🎈'],right:['🎈','🎈'],bottomLeft:'🎁',bottomRight:'🪅',cover:'生日派对',burst:['🎉','🎊','🎈','⭐','💖','🍰','🎂','🎁']},label:'生日',title:'生日快乐',icon:'cake',en:'Happy Birthday',
       blessing:'愿新的一岁，\n有光有暖，有人陪伴；\n所求皆如愿，所行皆坦途。\n生日快乐，岁岁安康。',
       footer:'HAPPY BIRTHDAY · 岁岁年年'},
-    christmas:{scene:{bg:'🎄',center:'🎄',surround:['❄️','🎁','🔔','⭐','🧦','🍬','🕯️','🦌'],burst:['❄️','🎁','🔔','⭐','🎄','✨','🍬']},label:'圣诞',title:'圣诞快乐',icon:'tree',en:'Merry Christmas',
+    christmas:{scene:{bg:'❄️',center:'🎄',top:['🔔','❄️','⭐','❄️','🔔'],left:['🎁'],right:['🦌'],bottomLeft:'🧦',bottomRight:'🍬',cover:'圣诞祝福',burst:['❄️','🎁','🔔','⭐','🎄','✨','🍬']},label:'圣诞',title:'圣诞快乐',icon:'tree',en:'Merry Christmas',
       blessing:'铃儿响叮当，\n愿你被温暖包围；\n平安喜乐，万事顺意。\n圣诞快乐，年年有余光。',
       footer:'MERRY CHRISTMAS · 平安喜乐'},
-    newyear:{scene:{bg:'🎆',center:'🎆',surround:['🏮','🎇','✨','🥂','🎊','🕛','⭐','🎉'],burst:['🎆','🎇','✨','🏮','⭐','🎊']},label:'元旦',title:'元旦快乐',icon:'fireworks',en:'Happy New Year',
+    newyear:{scene:{bg:'🎇',center:'🎆',top:['⭐','🎊','⭐','🎊','⭐'],left:['🏮'],right:['🏮'],bottomLeft:'🥂',bottomRight:'🎉',cover:'新年祝福',burst:['🎆','🎇','✨','🏮','⭐','🎊']},label:'元旦',title:'元旦快乐',icon:'fireworks',en:'Happy New Year',
       blessing:'新年新气象，\n愿你所愿皆成真；\n日子滚烫，未来可期。\n元旦快乐，万事胜意。',
       footer:'HAPPY NEW YEAR · 万事胜意'},
-    spring:{scene:{bg:'🧧',center:'🏮',surround:['🧨','🧧','🌸','🍊','🏮','福','🐉','✨'],burst:['🧨','🏮','🧧','🌸','✨','🍊','福']},label:'春节',title:'新春快乐',icon:'lantern',en:'Gong Xi Fa Cai',
+    spring:{scene:{bg:'福',center:'🏮',top:['🧨','🌸','福','🌸','🧨'],left:['🏮','🧨'],right:['🏮','🧨'],bottomLeft:'🧧',bottomRight:'🍊',cover:'新春祝福',burst:['🧨','🏮','🧧','🌸','✨','🍊','福']},label:'春节',title:'新春快乐',icon:'lantern',en:'Gong Xi Fa Cai',
       blessing:'福星高照，\n愿你阖家安康；\n财源广进，笑口常开。\n新春快乐，万事如意。',
       footer:'HAPPY SPRING FESTIVAL · 万事如意'},
-    valentine:{scene:{bg:'💕',center:'💖',surround:['❤️','🌹','🍫','💌','🧸','💕','✨','🌷'],burst:['💖','❤️','🌹','✨','💕','💌']},label:'情人节',title:'情人节快乐',icon:'heart',en:'Happy Valentines Day',
+    valentine:{scene:{bg:'💕',center:'💖',top:['🌹','💕','🌹','💕','🌹'],left:['❤️'],right:['❤️'],bottomLeft:'🍫',bottomRight:'🧸',cover:'情人节祝福',burst:['💖','❤️','🌹','✨','💕','💌']},label:'情人节',title:'情人节快乐',icon:'heart',en:'Happy Valentines Day',
       blessing:'心之所向，\n皆是你；\n愿岁岁年年，\n都有你在身边。',
       footer:'HAPPY VALENTINES DAY · 心之所向'}
   };
@@ -563,30 +593,50 @@
   /* ---------------- party scene (per festival) ---------------- */
   var ICON_EMOJI = {cake:'🎂',tree:'🎄',fireworks:'🎆',lantern:'🏮',
     heart:'💖',gift:'🎁',star:'⭐',snow:'❄️'};
+  var partySpans = [];
+  var viewRX = 0, viewRY = 0, autoRY = 0;
   function buildScene(){
     var sc = FESTIVALS[festival].scene;
-    $('partyBg').textContent = sc.bg;
+    var bgEl = $('partyBg');
+    bgEl.textContent = sc.bg;
+    bgEl.style.color = sc.bg === '福' ? '#ffd166' : '';
+    bgEl.style.fontWeight = sc.bg === '福' ? '900' : '';
     var box = $('partySurround');
     box.innerHTML = '';
-    var w = viewport.clientWidth || 360;
-    var radius = Math.max(138, Math.min(w * 0.40, 278));
-    sc.surround.forEach(function(emo, i){
+    partySpans = [];
+    var w = viewport.clientWidth || 360, h = viewport.clientHeight || 600;
+    var side = Math.min(w / 2 - 46, 315);
+    var spread = Math.min(w * 0.19, 120);
+    var items = [];
+    sc.top.forEach(function(emo, i){
+      items.push({emo:emo, x:(i - 2) * spread, y:-h * 0.40, z:-30 + Math.abs(i - 2) * -14,
+        size: i === 2 ? 54 : 44});
+    });
+    sc.left.forEach(function(emo, i){
+      items.push({emo:emo, x:-side, y:-h * 0.10 + i * h * 0.21, z:10 - i * 26, size:72 - i * 16});
+    });
+    sc.right.forEach(function(emo, i){
+      items.push({emo:emo, x:side, y:-h * 0.10 + i * h * 0.21, z:10 - i * 26, size:72 - i * 16});
+    });
+    items.push({emo:sc.bottomLeft, x:-side * 0.88, y:h * 0.37, z:26, size:64});
+    items.push({emo:sc.bottomRight, x:side * 0.88, y:h * 0.37, z:26, size:64});
+    items.forEach(function(it, i){
       var item = document.createElement('div');
       item.className = 'party-item';
-      var lift = (i % 2 ? -1 : 1) * (26 + (i % 3) * 22);
-      item.style.transform = 'translateY(' + lift + 'px) rotateY(' +
-        (360 / sc.surround.length * i) + 'deg) translateZ(' + radius + 'px)';
+      item.style.transform = 'translate(' + it.x + 'px,' + it.y + 'px) translateZ(' + it.z + 'px)';
       item.style.animationDelay = (0.08 + i * 0.07) + 's';
       var sp = document.createElement('span');
-      sp.textContent = emo;
-      sp.style.fontSize = (emo === '福' ? 40 : 44 + (i % 3) * 9) + 'px';
-      if (emo === '福'){ sp.style.color = '#ffd166'; sp.style.fontWeight = '900';
+      sp.textContent = it.emo;
+      sp.style.fontSize = it.size + 'px';
+      if (it.emo === '福'){ sp.style.color = '#ffd166'; sp.style.fontWeight = '900';
         sp.style.textShadow = '0 0 18px rgba(255,64,56,.9)'; }
       sp.style.animationDuration = (1.7 + (i % 4) * 0.35) + 's';
       sp.style.animationDelay = (-i * 0.3) + 's';
       item.appendChild(sp);
       box.appendChild(item);
+      partySpans.push(sp);
     });
+    renderWorld();
   }
 
   /* ---------------- sync text / icon / title ---------------- */
@@ -594,12 +644,12 @@
     var title = titleInput.value.trim() || FESTIVALS[festival].title;
     var name = nameInput.value.trim() || '亲爱的朋友';
     $('coreTitle').textContent = title;
-    $('ccTitle').textContent = title;
+    $('ccTitle').textContent = name + '，' + title;
     $('coreName').textContent = name;
-    $('ccName').textContent = name;
+    $('coreSuffix').textContent = FESTIVALS[festival].scene.cover;
     $('ccBlessing').textContent = blessingInput.value.trim() || '生日快乐，愿你岁岁安康。';
     $('ccSign').textContent = signInput.value.trim();
-    $('coreIcon').innerHTML = ICONS[iconKey].svg;
+    $('coreIcon').innerHTML = ICONS.heart.svg;
     $('ccIcon').textContent = ICON_EMOJI[iconKey] || FESTIVALS[festival].scene.center;
     document.title = title + ' · 致' + name;
     buildRings(); buildScene();
@@ -678,12 +728,12 @@
     for (var i = 0; i < n; i++){
       var a = Math.random() * Math.PI * 2;
       var sp = (1.5 + Math.random() * 9.5) * power;
-      var isEmoji = Math.random() < 0.72;
+      var isEmoji = Math.random() < 0.86;
       particles.push({
         emoji: isEmoji ? burstSet[(Math.random() * burstSet.length) | 0] : null,
-        size: 17 + Math.random() * 27,
+        size: 18 + Math.random() * 30,
         x:cx, y:cy, vx:Math.cos(a) * sp,
-        vy:Math.sin(a) * sp - (isEmoji ? 3.4 : 2.2),
+        vy:Math.sin(a) * sp * 0.72 - (isEmoji ? 4.4 : 2.6),
         w:3 + Math.random() * 7, h:2.5 + Math.random() * 6,
         rot:Math.random() * Math.PI, vr:(Math.random() - .5) * .4,
         color:cols[(Math.random() * cols.length) | 0],
@@ -739,9 +789,9 @@
     setTimeout(function(){ burst(110, 0.78); }, 240);
     setTimeout(function(){ burst(70, 0.55); }, 520);
     setTimeout(function(){ viewport.classList.remove('boom'); }, 1400);
-    /* re-pop the rings */
-    ['ringOuter','ringMiddle','ringInner'].forEach(function(id){
-      var el = $(id); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    /* re-pop the surround layer */
+    Array.prototype.forEach.call(document.querySelectorAll('.party-item'), function(el){
+      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     });
   }
 
@@ -835,14 +885,19 @@
 
   /* ---------------- open / close + drag rotate ---------------- */
   var isOpen = false;
-  var viewRX = 0, viewRY = 0, autoRY = 0, dragging = false;
+  var dragging = false;
   var velRX = 0, velRY = 0;
+  var surroundEl = $('partySurround');
   function renderWorld(){
-    world.style.transform = 'rotateX(' + (-7 + viewRX) + 'deg) rotateY(' + (autoRY + viewRY) + 'deg)';
+    var total = autoRY + viewRY;
+    surroundEl.style.transform = 'rotateX(' + viewRX + 'deg) rotateY(' + total + 'deg)';
+    for (var i = 0; i < partySpans.length; i++){
+      partySpans[i].style.transform = 'translate(-50%,-50%) rotateY(' + (-total) + 'deg)';
+    }
   }
   (function spinLoop(){
     if (isOpen && !dragging && !reduced){
-      autoRY += 0.045;
+      autoRY += 0.085;
       if (Math.abs(velRY) > 0.01 || Math.abs(velRX) > 0.01){
         viewRY += velRY; viewRX += velRX;
         viewRX = Math.max(-34, Math.min(34, viewRX));
@@ -946,7 +1001,7 @@
     var code = encodeCard(currentCardData());
     var baseEl = $('baseLinkInput');
     var base = baseEl ? baseEl.value.trim() : '';
-    if (!base){ out.value = '?view=1&c=' + code; return; }
+    if (!base){ out.value = ''; return; }
     try{
       var u = new URL(base);
       u.searchParams.set('view', '1');
@@ -964,16 +1019,19 @@
   });
   var shareBtn = $('shareBtn');
   if (shareBtn) shareBtn.addEventListener('click', function(){
+    var baseEl0 = $('baseLinkInput'), tip0 = $('copiedTip');
+    if (!baseEl0 || !baseEl0.value.trim()){
+      tip0.textContent = '先把分享链接粘到上面，再点生成';
+      if (baseEl0) baseEl0.focus();
+      return;
+    }
     shareGenerated = true;
     refreshShare();
     var out = $('shareOut'), tip = $('copiedTip');
     out.hidden = false;
     out.focus(); out.select();
     function done(){
-      var baseEl = $('baseLinkInput');
-      tip.textContent = (baseEl && baseEl.value.trim())
-        ? '已复制完整链接，发给对方即可'
-        : '已复制后缀，拼到分享链接末尾再发';
+      tip.textContent = '已复制完整收卡链接，直接发给对方';
     }
     function fallback(){
       try{ document.execCommand('copy'); done(); }
@@ -1015,5 +1073,5 @@
   renderWorld();
 })();
 </script>
-</body>
+<script>addEventListener('load',()=>{document.querySelectorAll('input').forEach(i=>{if(/分享链接|粘贴/.test(i.placeholder||'')){i.value='https://caoyonjie97-ops.github.io/card.html';i.dispatchEvent(new Event('input',{bubbles:true}))}})})</script></body>
 </html>
