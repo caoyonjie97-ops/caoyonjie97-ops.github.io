@@ -424,7 +424,7 @@
         <path d="M9 18 V5 l10 -2 v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>
       </svg>
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span id="musicLabel">播放音乐</span>
+      <span id="musicLabel">播放·生日快乐</span>
     </button>
     <button class="btn btn-ghost" id="editBtn" aria-expanded="false" aria-controls="editor">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -438,7 +438,7 @@
     <h3>定制这张贺卡</h3>
 
     <div class="field">
-      <label>节日模板（一键换标题、图标、配色）</label>
+      <label>节日模板（一键换标题、图标、配色、音乐）</label>
       <div class="chips" id="festivalChips"></div>
     </div>
 
@@ -705,7 +705,7 @@
     var f = FESTIVALS[key], b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.dataset.key = key;
     b.innerHTML = ICONS[f.icon].svg + '<span>' + f.label + '</span>';
-    b.addEventListener('click', function(){ applyFestival(key); });
+    b.addEventListener('click', function(){ applyFestival(key, true); });
     festivalChips.appendChild(b);
   });
   Object.keys(ICONS).forEach(function(key){
@@ -729,7 +729,7 @@
       c.classList.toggle('active', c.dataset.key === iconKey);
     });
   }
-  function applyFestival(key){
+  function applyFestival(key, fromUser){
     festival = key;
     var f = FESTIVALS[key];
     document.body.dataset.festival = key;
@@ -739,6 +739,12 @@
     $('introEn').textContent = f.en;
     $('footerText').textContent = f.footer;
     markFestival(key); markIcon(); syncText();
+    setMusicUI();
+    if (fromUser){
+      /* switching festival switches the tune too — unless the user paused it */
+      if (!userPaused) startMusic();
+      else invalidateMusic();
+    }
     if (isOpen) explode(false);
   }
 
@@ -832,14 +838,61 @@
     });
   }
 
-  /* ---------------- music box ---------------- */
+  /* ---------------- music: one tune per festival (WebAudio synth, no files) ---------------- */
   var audio = null, musicOn = false, userPaused = false;
-  var BEAT = 0.62, LOOP_BEATS = 27.5;
-  var MELODY = [[62,.75],[62,.25],[64,1],[62,1],[67,1],[66,2],
-    [62,.75],[62,.25],[64,1],[62,1],[69,1],[67,2],
-    [62,.75],[62,.25],[74,1],[71,1],[67,1],[66,1],[64,2],
-    [72,.75],[72,.25],[71,1],[67,1],[69,1],[67,2.5]];
-  var BASS = [[43,0],[50,6],[43,12],[48,18],[43,21]];
+  function seq(s){
+    return s.trim().split(/\s+/).map(function(tok){
+      var p = tok.split(':');
+      return [parseInt(p[0], 10), p[1] ? parseFloat(p[1]) : 1];
+    });
+  }
+  function chordBars(list){
+    return list.map(function(c, i){ return [c[0], i * 4, c[1], !!c[2]]; });
+  }
+  var CH_C = [48, 60], CH_F = [41, 53], CH_G = [43, 55],
+      CH_Am = [45, 57, 1], CH_Dm = [38, 50, 1];
+  var TUNES = {
+    birthday:{ name:'生日快乐', beat:0.62, octave:12, vol:0.20, type:'sine', harm:0.14,
+      doubleVol:0.045, minDecay:1.6, rest:2, accomp:'sparse',
+      melody:seq('62:.75 62:.25 64 62 67 66:2 62:.75 62:.25 64 62 69 67:2 ' +
+                 '62:.75 62:.25 74 71 67 66 64:2 72:.75 72:.25 71 67 69 67:2.5'),
+      bass:[[43,0],[50,6],[43,12],[48,18],[43,21]] },
+    christmas:{ name:'铃儿响叮当', beat:0.42, octave:12, vol:0.19, type:'sine', harm:0.22,
+      doubleVol:0.025, minDecay:0.9, rest:2, accomp:'march', bells:true,
+      melody:seq('64 64 64:2 64 64 64:2 64 67 60 62 64:4 ' +
+                 '65 65 65 65 65 64 64 64 64 62 62 64 62:2 67:2 ' +
+                 '64 64 64:2 64 64 64:2 64 67 60 62 64:4 ' +
+                 '65 65 65 65 65 64 64 64 67 67 65 62 60:4'),
+      chords:chordBars([CH_C,CH_C,CH_C,CH_C,CH_F,CH_C,CH_G,CH_G,
+                        CH_C,CH_C,CH_C,CH_C,CH_F,CH_C,CH_G,CH_C]) },
+    newyear:{ name:'欢乐颂', beat:0.46, octave:12, vol:0.20, type:'triangle', harm:0.10,
+      doubleVol:0.035, minDecay:1.1, rest:2, accomp:'march',
+      melody:seq('64 64 65 67 67 65 64 62 60 60 62 64 64:1.5 62:.5 62:2 ' +
+                 '64 64 65 67 67 65 64 62 60 60 62 64 62:1.5 60:.5 60:2 ' +
+                 '62 62 64 60 62 64 65 64 60 62 64 62 60 62 55:2 ' +
+                 '64 64 65 67 67 65 64 62 60 60 62 64 62:1.5 60:.5 60:2'),
+      chords:chordBars([CH_C,CH_G,CH_C,CH_G,CH_C,CH_G,CH_C,CH_C,
+                        CH_G,CH_C,CH_C,CH_G,CH_C,CH_G,CH_C,CH_C]) },
+    spring:{ name:'喜庆民乐', beat:0.38, octave:0, vol:0.20, type:'triangle', harm:0.06,
+      doubleVol:0, minDecay:0, rest:1, accomp:'folk', pluck:true, drum:true,
+      melody:seq('76:.5 79:.5 81 79:.5 76:.5 74 ' +
+                 '72:.5 74:.5 76 79 76 ' +
+                 '81:.5 79:.5 76:.5 79:.5 81 84 ' +
+                 '81:.5 79:.5 76 74:2 ' +
+                 '76:.5 79:.5 81 84:.5 81:.5 79 ' +
+                 '81:.5 79:.5 76:.5 74:.5 72 74 ' +
+                 '76:.5 74:.5 72:.5 74:.5 76 79 ' +
+                 '76 74:.5 72:.5 72:2'),
+      chords:chordBars([CH_C,CH_C,CH_F,CH_G,CH_C,CH_F,CH_G,CH_C]) },
+    valentine:{ name:'心动旋律', beat:0.72, octave:0, vol:0.17, type:'sine', harm:0.08,
+      doubleVol:0, minDecay:2.2, rest:2, accomp:'arp',
+      melody:seq('76:2 74 72 69:2 72:2 74:2 76 79 76:3 74 ' +
+                 '72:2 74 76 77:2 76 74 74:2 72:2 72:4'),
+      chords:chordBars([CH_C,CH_Am,CH_F,CH_C,CH_F,CH_Dm,CH_G,CH_C]) }
+  };
+  Object.keys(TUNES).forEach(function(k){
+    TUNES[k].loopBeats = TUNES[k].melody.reduce(function(sum, n){ return sum + n[1]; }, 0);
+  });
   function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
   function buildAudio(){
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -852,10 +905,11 @@
     var wet = ac.createGain(); wet.gain.value = 0.16;
     master.connect(delay); delay.connect(fb); fb.connect(delay);
     delay.connect(wet); wet.connect(comp);
-    return { ac:ac, master:master, nextLoopAt:0, timer:null };
+    return { ac:ac, master:master, nextLoopAt:0, timer:null, tuneKey:null, voices:[] };
   }
-  function note(midi, at, dur, vol, type){
+  function note(midi, at, dur, vol, type, decay, harmFactor){
     var ac = audio.ac;
+    var tail = decay || Math.max(dur, 1.6);
     var osc = ac.createOscillator(); osc.type = type || 'sine';
     osc.frequency.value = midiHz(midi);
     var harm = ac.createOscillator(); harm.type = 'sine';
@@ -863,57 +917,135 @@
     var g = ac.createGain(), hg = ac.createGain();
     g.gain.setValueAtTime(0, at);
     g.gain.linearRampToValueAtTime(vol, at + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(dur, 1.6));
+    g.gain.exponentialRampToValueAtTime(0.0001, at + tail);
     hg.gain.setValueAtTime(0, at);
-    hg.gain.linearRampToValueAtTime(vol * 0.14, at + 0.008);
-    hg.gain.exponentialRampToValueAtTime(0.0001, at + 0.7);
+    hg.gain.linearRampToValueAtTime(vol * (harmFactor == null ? 0.14 : harmFactor), at + 0.008);
+    hg.gain.exponentialRampToValueAtTime(0.0001, at + Math.min(0.7, tail));
     osc.connect(g); g.connect(audio.master);
     harm.connect(hg); hg.connect(audio.master);
-    osc.start(at); osc.stop(at + Math.max(dur, 1.6) + 0.1);
-    harm.start(at); harm.stop(at + 0.8);
+    osc.start(at); osc.stop(at + tail + 0.1);
+    harm.start(at); harm.stop(at + Math.min(0.8, tail + 0.1));
+    audio.voices.push({ oscs:[osc, harm], gains:[g, hg], end:at + tail + 0.1 });
   }
-  function scheduleLoop(startAt){
+  function thump(at, vol){
+    var ac = audio.ac;
+    var osc = ac.createOscillator(); osc.type = 'sine';
+    osc.frequency.setValueAtTime(165, at);
+    osc.frequency.exponentialRampToValueAtTime(52, at + 0.16);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(vol, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+    osc.connect(g); g.connect(audio.master);
+    osc.start(at); osc.stop(at + 0.3);
+    audio.voices.push({ oscs:[osc], gains:[g], end:at + 0.3 });
+  }
+  function stopVoices(){
+    if (!audio) return;
+    var now = audio.ac.currentTime;
+    audio.voices.forEach(function(v){
+      v.gains.forEach(function(g){
+        try{
+          g.gain.cancelScheduledValues(now);
+          g.gain.setTargetAtTime(0, now, 0.03);
+        }catch(e){}
+      });
+      v.oscs.forEach(function(o){ try{ o.stop(now + 0.15); }catch(e){} });
+    });
+    audio.voices = [];
+  }
+  function scheduleLoop(startAt, tune){
     var t = startAt;
-    MELODY.forEach(function(n){
-      note(n[0] + 12, t, n[1] * BEAT + 0.9, 0.20);
-      note(n[0], t, n[1] * BEAT + 0.6, 0.045, 'triangle');
-      t += n[1] * BEAT;
+    tune.melody.forEach(function(n){
+      var durSec = n[1] * tune.beat;
+      var decay = tune.pluck ? durSec + 0.35 : Math.max(durSec + 0.9, tune.minDecay);
+      note(n[0] + tune.octave, t, durSec, tune.vol, tune.type, decay, tune.harm);
+      if (tune.doubleVol) note(n[0], t, durSec, tune.doubleVol, 'triangle', decay, 0.03);
+      t += durSec;
     });
-    BASS.forEach(function(b){
-      var at = startAt + b[1] * BEAT;
-      note(b[0], at, 3.2, 0.055, 'triangle');
-      note(b[0] + 7, at + 0.02, 3.0, 0.028, 'sine');
-    });
+    if (tune.bass){
+      tune.bass.forEach(function(b){
+        var at = startAt + b[1] * tune.beat;
+        note(b[0], at, 3.2, 0.055, 'triangle', 3.2, 0.04);
+        note(b[0] + 7, at + 0.02, 3.0, 0.028, 'sine', 3.0, 0.04);
+      });
+    }
+    if (tune.chords){
+      tune.chords.forEach(function(c){
+        var bass = c[0], at = startAt + c[1] * tune.beat, triad = c[2], third = c[3] ? 3 : 4;
+        note(bass, at, tune.beat * 2, 0.052, 'triangle', Math.max(tune.beat * 2, 1.1), 0.04);
+        if (tune.accomp === 'march'){
+          note(bass + 7, at + tune.beat * 2, tune.beat, 0.034, 'triangle', 0.7, 0.03);
+          [1, 3].forEach(function(beatOff){
+            [0, third, 7].forEach(function(iv){
+              note(triad + iv, at + beatOff * tune.beat, tune.beat, 0.017, 'triangle', 0.45, 0.02);
+            });
+          });
+        } else if (tune.accomp === 'folk'){
+          note(bass + 7, at + tune.beat * 2, tune.beat, 0.038, 'triangle', 0.55, 0.03);
+          [12, 19, 24, 19, 12, 19, 24, 19].forEach(function(iv, i){
+            note(bass + iv, at + i * tune.beat / 2, tune.beat / 2, 0.015, 'triangle', 0.34, 0.02);
+          });
+          if (tune.drum){ thump(at, 0.13); thump(at + tune.beat * 2, 0.09); }
+        } else if (tune.accomp === 'arp'){
+          [0, 7, 12, 7, third, 7, 12, 7].forEach(function(iv, i){
+            note(triad + iv, at + i * tune.beat / 2, tune.beat / 2, 0.021, 'sine', 1.5, 0.06);
+          });
+        }
+      });
+    }
+    if (tune.bells){
+      for (var i = 0; i < tune.loopBeats; i++){
+        note(i % 2 ? 91 : 88, startAt + i * tune.beat, 0.3, 0.010, 'sine', 0.35, 0.25);
+      }
+    }
   }
   function schedulerTick(){
-    if (!audio) return;
-    while (audio.nextLoopAt < audio.ac.currentTime + 1.2){
-      scheduleLoop(audio.nextLoopAt);
-      audio.nextLoopAt += LOOP_BEATS * BEAT;
+    if (!audio || !musicOn) return;
+    var now = audio.ac.currentTime;
+    audio.voices = audio.voices.filter(function(v){ return v.end > now; });
+    var tune = TUNES[audio.tuneKey] || TUNES.birthday;
+    while (audio.nextLoopAt < now + 1.2){
+      scheduleLoop(audio.nextLoopAt, tune);
+      audio.nextLoopAt += (tune.loopBeats + tune.rest) * tune.beat;
     }
   }
   function setMusicUI(){
+    var name = (TUNES[festival] || TUNES.birthday).name;
     musicBtn.classList.toggle('playing', musicOn);
     musicBtn.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
-    musicLabel.textContent = musicOn ? '暂停音乐' : '播放音乐';
+    musicBtn.setAttribute('aria-label', (musicOn ? '暂停音乐：' : '播放音乐：') + name);
+    musicLabel.textContent = (musicOn ? '暂停·' : '播放·') + name;
   }
   function startMusic(){
     if (!audio) audio = buildAudio();
     if (!audio) return;
     if (audio.ac.state === 'suspended') audio.ac.resume();
-    if (!musicOn){
+    if (audio.timer && audio.tuneKey === festival){
+      /* same tune already scheduled (playing or paused) — just resume it */
       musicOn = true;
-      if (!audio.timer){
-        audio.nextLoopAt = audio.ac.currentTime + 0.08;
-        schedulerTick();
-        audio.timer = setInterval(schedulerTick, 400);
-      }
+      setMusicUI();
+      return;
     }
+    /* new tune (or first play): silence the old one, start this festival's from the top */
+    stopVoices();
+    if (audio.timer){ clearInterval(audio.timer); audio.timer = null; }
+    audio.tuneKey = festival;
+    audio.nextLoopAt = audio.ac.currentTime + 0.08;
+    musicOn = true;
+    schedulerTick();
+    audio.timer = setInterval(schedulerTick, 400);
     setMusicUI();
   }
   function pauseMusic(){
     if (audio && audio.ac.state === 'running') audio.ac.suspend();
     musicOn = false; setMusicUI();
+  }
+  function invalidateMusic(){
+    /* festival changed while paused: drop the old tune so resuming plays the new one */
+    if (!audio) return;
+    stopVoices();
+    if (audio.timer){ clearInterval(audio.timer); audio.timer = null; }
+    audio.tuneKey = null;
   }
   musicBtn.addEventListener('click', function(){
     if (musicOn){ userPaused = true; pauseMusic(); }
@@ -1085,6 +1217,7 @@
   } else {
     markFestival('birthday'); markIcon(); syncText();
   }
+  setMusicUI();
   renderWorld();
 })();
 </script>
