@@ -142,7 +142,7 @@ let best='';
 for(const sz of [192,160,144,128,112]){c.width=c.height=sz;
 c.getContext('2d').drawImage(img,(img.width-sq)/2,(img.height-sq)/2,sq,sq,0,0,sz,sz);
 for(const qt of [.62,.52,.42]){best=c.toDataURL('image/jpeg',qt).split(',')[1];
-if(best.length<=2200)break}if(best.length<=2200)break}
+if(best.length<=1400)break}if(best.length<=1400)break}
 photo=best;up.innerHTML=`<img src="${photoHD}"><div>换一张</div>`};
 img.src=r.result};r.readAsDataURL(f)};
 document.getElementById('gen').onclick=async()=>{
@@ -154,8 +154,11 @@ fd.append('source',await(await fetch(photoHD)).blob(),'photo.jpg');
 const ur=await fetch('https://freeimage.host/api/1/upload?key=6d207e02198a847aa98d0a2a901485a5',{method:'POST',body:fd});
 const uj=await ur.json();if(uj.image&&uj.image.url)pval=uj.image.url}catch(_){}}
 const data={t:tpl,n:val('f_name')||'朋友',a:val('f_age'),m:val('f_msg')||'生日快乐，愿你眼里有光，心里有梦。',f:val('f_from'),p:pval};
-let link=location.href.split(/[?#]/)[0]+'?c='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
-let short='';
+let link='';
+try{const sr=await fetch('https://api.restful-api.dev/objects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'card',data})});
+const sj=await sr.json();if(sj.id)link=location.href.split(/[?#]/)[0]+'?id='+sj.id}catch(_){}
+if(!link)link=location.href.split(/[?#]/)[0]+'?c='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
+let short=link.includes('?id=')?link:'';
 for(let i=0;i<3&&!short;i++){try{const r=await fetch('https://clck.ru/--?url='+encodeURIComponent(link));
 const t=(await r.text()).trim();if(t.startsWith('https://clck.ru/'))short=t}catch(_){}}
 if(!short)try{
@@ -429,5 +432,8 @@ else{
 card.innerHTML=`<div class="scene" style="background:#fff0f5;color:#5b2a3d"><div class="name">贺卡链接已失效</div></div>`;
 }
 }
+const _id=new URLSearchParams(location.search).get('id');
+if(_id){document.getElementById('studio').style.display='none';
+fetch('https://api.restful-api.dev/objects/'+_id).then(r=>r.json()).then(j=>render(j.data)).catch(()=>{document.getElementById('card').style.display='block';document.getElementById('card').innerHTML='<div class="scene" style="background:#fff0f5;color:#5b2a3d"><div class="name">贺卡链接已失效</div></div>'})}
 const q=new URLSearchParams(location.search).get('c');if(q){try{render(JSON.parse(decodeURIComponent(atob(q.replace(/ /g,'+')).split('').map(c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join(''))))}catch(e){document.getElementById('studio').style.display='none';document.getElementById('card').style.display='block';document.getElementById('card').innerHTML='<div class="scene" style="background:#fff0f5;color:#5b2a3d"><div class="name">贺卡链接已失效</div></div>'}}
 </script></body></html>
