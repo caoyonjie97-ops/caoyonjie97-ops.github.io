@@ -148,9 +148,11 @@ let link=location.href.split(/[?#]/)[0]+'?c='+encodeURIComponent(btoa(unescape(e
 document.getElementById('link').value='正在生成短链接…';
 document.getElementById('linkbox').style.display='block';
 let short='';
-for(const host of ['is.gd','is.gd']){try{
-const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://'+host+'/create.php?format=simple&url='+encodeURIComponent(link)));
-const t=(await r.text()).trim();if(t.startsWith('https://'+host+'/')){short=t;break}}catch(_){}}
+try{const r=await fetch('https://clck.ru/--?url='+encodeURIComponent(link));
+const t=(await r.text()).trim();if(t.startsWith('https://clck.ru/'))short=t}catch(_){}
+if(!short)try{
+const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://is.gd/create.php?format=simple&url='+encodeURIComponent(link)));
+const t=(await r.text()).trim();if(t.startsWith('https://is.gd/'))short=t}catch(_){}
 if(short)link=short;
 else document.querySelector('.linkbox p').textContent='短链接没生成出来，这是完整链接，一样能点开：';
 document.getElementById('link').value=link;document.getElementById('prev').href=link;
