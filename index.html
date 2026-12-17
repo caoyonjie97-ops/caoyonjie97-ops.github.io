@@ -142,7 +142,7 @@ let best='';
 for(const sz of [192,160,144,128,112]){c.width=c.height=sz;
 c.getContext('2d').drawImage(img,(img.width-sq)/2,(img.height-sq)/2,sq,sq,0,0,sz,sz);
 for(const qt of [.62,.52,.42]){best=c.toDataURL('image/jpeg',qt).split(',')[1];
-if(best.length<=3000)break}if(best.length<=3000)break}
+if(best.length<=2200)break}if(best.length<=2200)break}
 photo=best;up.innerHTML=`<img src="${photoHD}"><div>换一张</div>`};
 img.src=r.result};r.readAsDataURL(f)};
 document.getElementById('gen').onclick=async()=>{
@@ -156,8 +156,8 @@ const uj=await ur.json();if(uj.image&&uj.image.url)pval=uj.image.url}catch(_){}}
 const data={t:tpl,n:val('f_name')||'朋友',a:val('f_age'),m:val('f_msg')||'生日快乐，愿你眼里有光，心里有梦。',f:val('f_from'),p:pval};
 let link=location.href.split(/[?#]/)[0]+'?c='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
 let short='';
-try{const r=await fetch('https://clck.ru/--?url='+encodeURIComponent(link));
-const t=(await r.text()).trim();if(t.startsWith('https://clck.ru/'))short=t}catch(_){}
+for(let i=0;i<3&&!short;i++){try{const r=await fetch('https://clck.ru/--?url='+encodeURIComponent(link));
+const t=(await r.text()).trim();if(t.startsWith('https://clck.ru/'))short=t}catch(_){}}
 if(!short)try{
 const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://is.gd/create.php?format=simple&url='+encodeURIComponent(link)));
 const t=(await r.text()).trim();if(t.startsWith('https://is.gd/'))short=t}catch(_){}
