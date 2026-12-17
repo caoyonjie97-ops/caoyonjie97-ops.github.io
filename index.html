@@ -124,11 +124,7 @@ textarea{height:84px;resize:none}
 
 <script>
 const TPLS=[
-{id:'party',ico:'🎉',nm:'3D贺卡',ds:'拖动360°旋转派对'},
-{id:'dog',ico:'🐶',nm:'小狗送礼物',ds:'拽帽子拉出礼物'},
-{id:'wish',ico:'⭐',nm:'星星许愿',ds:'连星星成发光蛋糕'},
-{id:'ribbon',ico:'✨',nm:'星星彩带',ds:'满屏星星随便拨'},
-{id:'album',ico:'📸',nm:'星星相册',ds:'拍立得+长信'}];
+{id:'party',ico:'🎉',nm:'3D贺卡',ds:'拖动360°旋转派对'}];
 let tpl='party',photo='';
 const box=document.getElementById('tpls');
 TPLS.forEach(t=>{const d=document.createElement('div');d.className='tpl'+(t.id===tpl?' on':'');
