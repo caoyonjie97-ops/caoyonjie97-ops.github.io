@@ -53,7 +53,7 @@ textarea{height:84px;resize:none}
 /* dog */
 #dogwrap{position:relative;width:260px;height:340px}
 #dog{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:150px;line-height:1}
-#hat{position:absolute;left:50%;top:6px;transform:translateX(-50%) rotate(-10deg);font-size:78px;cursor:grab;touch-action:none;z-index:5;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
+#hat{position:absolute;left:50%;top:34px;transform:translateX(-50%) rotate(-10deg);font-size:78px;cursor:grab;touch-action:none;z-index:5;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}
 #string{position:absolute;left:50%;top:70px;width:4px;height:0;background:repeating-linear-gradient(#ff6b9d 0 6px,#fff 6px 12px);transform:translateX(-50%);border-radius:2px}
 #gift{font-size:96px;display:none}
 .stroke-name{font-size:38px;font-weight:900;letter-spacing:2px}
@@ -127,7 +127,7 @@ const data={t:tpl,n:val('f_name')||'朋友',a:val('f_age'),m:val('f_msg')||'生�
 let link=location.href.split(/[?#]/)[0]+'?c='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data)))));
 document.getElementById('link').value='正在生成短链接…';
 document.getElementById('linkbox').style.display='block';
-try{const r=await fetch('https://is.gd/create.php?format=simple&url='+encodeURIComponent(link));
+try{const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://is.gd/create.php?format=simple&url='+encodeURIComponent(link)));
 const s=(await r.text()).trim();if(s.startsWith('https://is.gd/'))link=s;}catch(_){}
 document.getElementById('link').value=link;document.getElementById('prev').href=link;
 document.getElementById('linkbox').scrollIntoView({behavior:'smooth'})};
