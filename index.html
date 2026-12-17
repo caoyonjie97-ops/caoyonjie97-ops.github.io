@@ -102,7 +102,7 @@ photo=c.toDataURL('image/jpeg',.4);up.innerHTML=`<img src="${photo}"><div>换一
 img.src=r.result};r.readAsDataURL(f)};
 document.getElementById('gen').onclick=()=>{
 const data={t:tpl,n:val('f_name')||'朋友',a:val('f_age'),m:val('f_msg')||'生日快乐，愿你眼里有光，心里有梦。',f:val('f_from'),p:photo};
-const link=location.href.split(/[?#]/)[0]+'?c='+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+const link=location.href.split(/[?#]/)[0]+'?c='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 document.getElementById('link').value=link;document.getElementById('prev').href=link;
 document.getElementById('linkbox').style.display='block';
 document.getElementById('linkbox').scrollIntoView({behavior:'smooth'})};
@@ -183,6 +183,6 @@ ${d.f?`<div class="from">—— ${esc(d.f)}</div>`:''}</div>
 stars(card,70);
 card.onclick=()=>rain(card,['⭐','💖','✨'],60);}
 }
-const q=new URLSearchParams(location.search).get('c');if(q){try{render(JSON.parse(decodeURIComponent(atob(q).split('').map(c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join(''))))}catch(e){document.getElementById('studio').style.display='none';document.getElementById('card').style.display='block';document.getElementById('card').innerHTML='<div class="scene" style="background:#fff0f5;color:#5b2a3d"><div class="name">贺卡链接已失效</div></div>'}}
+const q=new URLSearchParams(location.search).get('c');if(q){try{render(JSON.parse(decodeURIComponent(atob(q.replace(/ /g,'+')).split('').map(c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join(''))))}catch(e){document.getElementById('studio').style.display='none';document.getElementById('card').style.display='block';document.getElementById('card').innerHTML='<div class="scene" style="background:#fff0f5;color:#5b2a3d"><div class="name">贺卡链接已失效</div></div>'}}
 addEventListener('hashchange',()=>location.reload());
 </script></body></html>
