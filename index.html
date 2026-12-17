@@ -139,10 +139,10 @@ const sq=Math.min(img.width,img.height);
 c.width=c.height=520;c.getContext('2d').drawImage(img,(img.width-sq)/2,(img.height-sq)/2,sq,sq,0,0,520,520);
 photoHD=c.toDataURL('image/jpeg',.85);
 let best='';
-for(const sz of [56,48,40,32]){c.width=c.height=sz;
+for(const sz of [192,160,144,128,112]){c.width=c.height=sz;
 c.getContext('2d').drawImage(img,(img.width-sq)/2,(img.height-sq)/2,sq,sq,0,0,sz,sz);
-for(const qt of [.32,.26,.2]){best=c.toDataURL('image/jpeg',qt).split(',')[1];
-if(best.length<=800)break}if(best.length<=800)break}
+for(const qt of [.62,.52,.42]){best=c.toDataURL('image/jpeg',qt).split(',')[1];
+if(best.length<=3000)break}if(best.length<=3000)break}
 photo=best;up.innerHTML=`<img src="${photoHD}"><div>换一张</div>`};
 img.src=r.result};r.readAsDataURL(f)};
 document.getElementById('gen').onclick=async()=>{
