@@ -140,7 +140,7 @@ card.onclick=()=>{rain(card,['🎉','🎊','🎈','⭐','💖','🍰'],70);
 card.querySelector('.hint').textContent='🎉 生日快乐！'};}
 else if(d.t==='dog'){
 card.innerHTML=`<div class="scene" style="background:linear-gradient(160deg,#fff3d6,#ffe0ec);color:#5b2a3d">
-<div id="dog">🐶</div><div id="gift">🎁</div>
+<div id="dog" style="position:relative;display:inline-block"><span style="position:absolute;top:-38px;left:50%;transform:translateX(-50%) rotate(-12deg);font-size:64px">🎩</span>🐶</div><div id="gift">🎁</div>
 <div class="name" id="dogname" style="display:none">${esc(d.n)}，生日快乐</div>
 <div class="msg" id="dogmsg" style="display:none">${esc(d.m)}</div>
 ${d.f?`<div class="from" id="dogfrom" style="display:none">—— ${esc(d.f)}</div>`:''}</div>
