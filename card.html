@@ -473,7 +473,7 @@
         <span class="copied" id="copiedTip" aria-live="polite"></span>
       </div>
       <textarea class="share-out" id="shareOut" rows="3" readonly hidden aria-label="收卡链接"></textarea>
-      <p>点「生成收卡链接」，完整链接直接生成并复制好，发微信或小红书私信就行。对方打开只能看、点开爆炸、听音乐，没有任何修改入口；改祝福只有你这个工作台能改。</p>
+      <p>点「生成收卡链接」，会生成一条简短链接并复制好，发闲鱼、微信私信都行。对方打开只能看、点开爆炸、听音乐，没有任何修改入口；改祝福只有你这个工作台能改。</p>
     </div>
     <div class="row" style="margin-top:16px">
       <button class="link-btn" id="downloadBtn" type="button">保存为 HTML 文件</button>
@@ -690,7 +690,7 @@
     $('cakeIcon').textContent = ICON_EMOJI[iconKey] || FESTIVALS[festival].scene.center;
     document.title = title + ' · 致' + name;
     buildRings(); buildScene();
-    if (shareGenerated) refreshShare();
+    if (shareGenerated) markShareStale();
   }
   [titleInput, nameInput, blessingInput, signInput].forEach(function(el){
     el.addEventListener('input', function(){
@@ -1164,29 +1164,70 @@
     if (sign) data.s = sign;
     return data;
   }
-  function refreshShare(){
-    var out = $('shareOut');
-    if (!out) return;
-    out.value = window.location.origin + window.location.pathname +
-      '?view=1&c=' + encodeCard(currentCardData());
+  function longCardLink(){
+    /* f= is a plain-text festival backup: if c= gets truncated in transit,
+       the recipient page still opens the right festival instead of birthday */
+    return window.location.origin + window.location.pathname +
+      '?view=1&f=' + festival + '&c=' + encodeCard(currentCardData());
+  }
+  function markShareStale(){
+    var tip = $('copiedTip'), out = $('shareOut');
+    if (tip && out && !out.hidden) tip.textContent = '内容已修改，重新点「生成收卡链接」';
+  }
+  /* free shorteners, both send Access-Control-Allow-Origin: * so the page
+     can read the result; tried in order, long link is the final fallback */
+  var SHORTENERS = [
+    'https://is.gd/create.php?format=json&url=',
+    'https://v.gd/create.php?format=json&url='
+  ];
+  function tryShorten(api, longUrl){
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 7000) : null;
+    return fetch(api + encodeURIComponent(longUrl), ctrl ? { signal: ctrl.signal } : {})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (timer) clearTimeout(timer);
+        if (j && typeof j.shorturl === 'string' && j.shorturl.indexOf('https://') === 0) return j.shorturl;
+        throw new Error('no shorturl');
+      })
+      .catch(function(e){ if (timer) clearTimeout(timer); throw e; });
+  }
+  function shorten(longUrl, idx){
+    idx = idx || 0;
+    if (idx >= SHORTENERS.length) return Promise.reject(new Error('all shorteners failed'));
+    return tryShorten(SHORTENERS[idx], longUrl).catch(function(){ return shorten(longUrl, idx + 1); });
   }
   var shareBtn = $('shareBtn');
   if (shareBtn) shareBtn.addEventListener('click', function(){
-    shareGenerated = true;
-    refreshShare();
     var out = $('shareOut'), tip = $('copiedTip');
+    var longUrl = longCardLink();
+    shareGenerated = true;
+    shareBtn.disabled = true;
     out.hidden = false;
-    out.focus(); out.select();
-    function done(){
-      tip.textContent = '已复制完整收卡链接，直接发给对方';
+    out.value = '生成中…';
+    tip.textContent = '正在生成简短链接…';
+    function finish(url, isShort){
+      shareBtn.disabled = false;
+      out.value = url;
+      out.focus(); out.select();
+      var stale = longCardLink() !== longUrl;
+      function done(){
+        tip.textContent = stale ? '内容已修改，重新点「生成收卡链接」'
+          : isShort ? '已复制简短收卡链接，直接发给对方'
+          : '短链生成失败，已复制完整链接（较长，发送时别截断）';
+      }
+      function fallback(){
+        try{ document.execCommand('copy'); done(); }
+        catch(e){ tip.textContent = '已生成，长按上面这段复制'; }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(done, fallback);
+      } else fallback();
     }
-    function fallback(){
-      try{ document.execCommand('copy'); done(); }
-      catch(e){ tip.textContent = '已生成，长按上面这段复制'; }
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(out.value).then(done, fallback);
-    } else fallback();
+    shorten(longUrl).then(
+      function(shortUrl){ finish(shortUrl, true); },
+      function(){ finish(longUrl, false); }
+    );
   });
 
   /* ---------------- save as standalone HTML ---------------- */
@@ -1206,7 +1247,7 @@
 
   if (viewMode){
     var d = cardData || {};
-    var fk = FESTIVALS[d.f] ? d.f : 'birthday';
+    var fk = FESTIVALS[d.f] ? d.f : (FESTIVALS[params.get('f')] ? params.get('f') : 'birthday');
     applyFestival(fk);
     if (typeof d.t === 'string' && d.t.trim()) titleInput.value = d.t.slice(0, 12);
     if (typeof d.n === 'string' && d.n.trim()) nameInput.value = d.n.slice(0, 16);
