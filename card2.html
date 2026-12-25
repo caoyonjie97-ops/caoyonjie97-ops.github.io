@@ -178,8 +178,8 @@
     transition:opacity .45s .35s ease,visibility 0s .8s;
     transform-style:preserve-3d}
   .viewport.open .photo-plane{opacity:1;visibility:visible;transition:opacity .45s .35s ease}
-  .photo-plane img{display:block;max-width:min(34vw,140px);max-height:min(26dvh,170px);
-    width:auto;height:auto;object-fit:contain;border-radius:16px;
+  .photo-plane img{display:block;width:min(34vw,140px);aspect-ratio:3/4;
+    object-fit:cover;border-radius:16px;
     border:3px solid rgba(255,255,255,.92);
     box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 44px color-mix(in srgb,var(--c1) 40%,transparent)}
   /* ---------- controls ---------- */
