@@ -515,7 +515,7 @@
 
   /* ---------- two modes: workbench (default, editable) vs recipient (?view=1&c=..., read-only) ---------- */
   var params = new URLSearchParams(window.location.search);
-  var compactCode = /^\?[A-Za-z0-9_-]+$/.test(window.location.search) ? window.location.search.slice(1) : null;
+  var compactCode = /^\?[A-Za-z0-9_-]+(&.*)?$/.test(window.location.search) ? window.location.search.slice(1).split('&')[0] : null;
   var viewMode = params.get('view') === '1' || !!compactCode;
   function encodeCard(data){
     var json = JSON.stringify(data);
