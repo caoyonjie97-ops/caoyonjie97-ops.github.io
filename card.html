@@ -104,8 +104,9 @@
 
   /* ---------- three surround rings ---------- */
   .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;
-    opacity:0;pointer-events:none}
-  .viewport.open .ring{opacity:1}
+    opacity:0;visibility:hidden;scale:.08;pointer-events:none;
+    transition:opacity .3s ease,scale .4s ease,visibility 0s .4s}
+  .viewport.open .ring{opacity:1;visibility:visible;scale:1;transition:none}
   .ring-outer{transform:translateY(-6px) rotateX(52deg) rotateZ(-7deg)}
   .ring-middle{transform:translateY(14px) rotateX(-40deg) rotateZ(5deg)}
   .ring-inner{transform:translateY(-16px) rotateX(66deg) rotateZ(10deg)}
