@@ -1101,7 +1101,7 @@
   function orbitPhoto(){
     var plane = $('photoPlane');
     if (!plane || plane.hidden) return;
-    var a = 42 + viewRY * 1.6;
+    var a = 42; /* fixed in world: dragging rotates photo with rings around center */
     plane.style.transform = 'translate(-50%,-50%) rotateY(' + a + 'deg) translateZ(200px) rotateY(' + (-a) + 'deg)';
   }
   (function spinLoop(){
