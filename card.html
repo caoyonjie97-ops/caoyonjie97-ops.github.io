@@ -498,7 +498,8 @@
 
   /* ---------- two modes: workbench (default, editable) vs recipient (?view=1&c=..., read-only) ---------- */
   var params = new URLSearchParams(window.location.search);
-  var viewMode = params.get('view') === '1';
+  var compactCode = /^\?[A-Za-z0-9_-]+$/.test(window.location.search) ? window.location.search.slice(1) : null;
+  var viewMode = params.get('view') === '1' || !!compactCode;
   function encodeCard(data){
     var json = JSON.stringify(data);
     var b64 = btoa(unescape(encodeURIComponent(json)));
@@ -512,7 +513,21 @@
       return (data && typeof data === 'object') ? data : null;
     }catch(e){ return null; }
   }
-  var cardData = viewMode ? decodeCard(params.get('c')) : null;
+  function decodeCompact(code){
+    try{
+      var b64 = String(code||'').replace(/-/g,'+').replace(/_/g,'/');
+      while (b64.length % 4) b64 += '=';
+      var parts = decodeURIComponent(escape(atob(b64))).split('\u001f');
+      var map = {b:'birthday',c:'christmas',n:'newyear',s:'spring',v:'valentine'};
+      if (!map[parts[0]]) return null;
+      var d = {f:map[parts[0]]};
+      if (parts[1]) d.n = parts[1];
+      if (parts[2]) d.b = parts[2];
+      if (parts[3]) d.s = parts[3];
+      return d;
+    }catch(e){ return null; }
+  }
+  var cardData = viewMode ? (compactCode ? decodeCompact(compactCode) : decodeCard(params.get('c'))) : null;
   if (viewMode){
     /* recipient view: no editing entry at all — button removed, editor locked shut */
     document.body.classList.add('view-mode');
@@ -1165,10 +1180,13 @@
     return data;
   }
   function longCardLink(){
-    /* f= is a plain-text festival backup: if c= gets truncated in transit,
-       the recipient page still opens the right festival instead of birthday */
-    return window.location.origin + window.location.pathname +
-      '?view=1&f=' + festival + '&c=' + encodeCard(currentCardData());
+    /* direct one-load link: compact fields, typically under 200 chars,
+       no shortener redirect (no double progress bar) */
+    var d = currentCardData();
+    var map = {birthday:'b',christmas:'c',newyear:'n',spring:'s',valentine:'v'};
+    var raw = [map[d.f]||'b', d.n||'', d.b||'', d.s||''].join('\u001f').replace(/\u001f+$/,'');
+    var code = btoa(unescape(encodeURIComponent(raw))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    return window.location.origin + window.location.pathname + '?' + code;
   }
   function markShareStale(){
     var tip = $('copiedTip'), out = $('shareOut');
@@ -1207,7 +1225,7 @@
     shareBtn.disabled = true;
     out.hidden = false;
     out.value = '生成中…';
-    tip.textContent = '正在生成简短链接…';
+    tip.textContent = '正在生成链接…';
     function finish(url, isShort){
       shareBtn.disabled = false;
       out.value = url;
@@ -1215,7 +1233,7 @@
       var stale = longCardLink() !== longUrl;
       function done(){
         tip.textContent = stale ? '内容已修改，重新点「生成收卡链接」'
-          : isShort ? '已复制简短收卡链接，直接发给对方'
+          : isShort ? '已复制收卡链接，直接发给对方'
           : '短链生成失败，已复制完整链接（较长，发送时别截断）';
       }
       function fallback(){
@@ -1226,7 +1244,8 @@
         navigator.clipboard.writeText(url).then(done, fallback);
       } else fallback();
     }
-    shorten(longUrl).then(
+    if (longUrl.length <= 200) finish(longUrl, true);
+    else shorten(longUrl).then(
       function(shortUrl){ finish(shortUrl, true); },
       function(){ finish(longUrl, false); }
     );
