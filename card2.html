@@ -174,11 +174,10 @@
 
   /* ---------- photo plane (in front of center element, 3D parallax) ---------- */
   .photo-plane{position:absolute;left:50%;top:50%;z-index:4;pointer-events:none;
-    transform:translate(-50%,-50%) translateZ(-60px) scale(.2);opacity:0;visibility:hidden;
-    transition:transform .8s .35s cubic-bezier(.16,1.45,.36,1),opacity .45s .35s ease,visibility 0s .8s;
+    transform:translate(-50%,-50%) scale(.2);opacity:0;visibility:hidden;
+    transition:opacity .45s .35s ease,visibility 0s .8s;
     transform-style:preserve-3d}
-  .viewport.open .photo-plane{transform:translate(-50%,-50%) translateZ(-60px) scale(1);
-    opacity:1;visibility:visible;transition:transform .8s .35s cubic-bezier(.16,1.45,.36,1),opacity .45s .35s ease}
+  .viewport.open .photo-plane{opacity:1;visibility:visible;transition:opacity .45s .35s ease}
   .photo-plane img{display:block;max-width:min(44vw,220px);max-height:min(34dvh,260px);
     width:auto;height:auto;object-fit:contain;border-radius:16px;
     border:3px solid rgba(255,255,255,.92);
@@ -1098,6 +1097,14 @@
       partySpans[i].style.transform = 'translate(-50%,-50%) rotateY(' + (-(autoRY + viewRY)) + 'deg)';
     }
   }
+  var photoAngle = 0;
+  function orbitPhoto(){
+    var plane = $('photoPlane');
+    if (!plane || plane.hidden) return;
+    photoAngle += 0.45;
+    var a = photoAngle % 360;
+    plane.style.transform = 'translate(-50%,-50%) rotateY(' + a + 'deg) translateZ(200px) rotateY(' + (-a) + 'deg)';
+  }
   (function spinLoop(){
     if (isOpen && !dragging && !reduced){
       autoRY += 0.085;
@@ -1108,6 +1115,7 @@
       }
       renderWorld();
     }
+    if (isOpen) orbitPhoto();
     requestAnimationFrame(spinLoop);
   })();
   function setOpen(open){
