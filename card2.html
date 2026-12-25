@@ -174,10 +174,10 @@
 
   /* ---------- photo plane (in front of center element, 3D parallax) ---------- */
   .photo-plane{position:absolute;left:50%;top:50%;z-index:4;pointer-events:none;
-    transform:translate(-50%,-50%) translateZ(130px) scale(.2);opacity:0;visibility:hidden;
+    transform:translate(-50%,-50%) translateZ(-60px) scale(.2);opacity:0;visibility:hidden;
     transition:transform .8s .35s cubic-bezier(.16,1.45,.36,1),opacity .45s .35s ease,visibility 0s .8s;
     transform-style:preserve-3d}
-  .viewport.open .photo-plane{transform:translate(-50%,-50%) translateZ(130px) scale(1);
+  .viewport.open .photo-plane{transform:translate(-50%,-50%) translateZ(-60px) scale(1);
     opacity:1;visibility:visible;transition:transform .8s .35s cubic-bezier(.16,1.45,.36,1),opacity .45s .35s ease}
   .photo-plane img{display:block;max-width:min(62vw,300px);max-height:min(46dvh,340px);
     width:auto;height:auto;object-fit:contain;border-radius:16px;
