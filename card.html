@@ -704,7 +704,7 @@
     $('coreSuffix').textContent = FESTIVALS[festival].scene.cover;
     $('coreIcon').innerHTML = ICONS.heart.svg;
     $('cakeIcon').textContent = ICON_EMOJI[iconKey] || FESTIVALS[festival].scene.center;
-    document.title = title + ' · 致' + name;
+    document.title = viewMode ? (title + ' · 致' + name) : '普通版工作台';
     buildRings(); buildScene();
     if (shareGenerated) markShareStale();
   }
