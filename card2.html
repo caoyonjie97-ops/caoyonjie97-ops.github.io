@@ -178,7 +178,7 @@
     transition:opacity .45s .35s ease,visibility 0s .8s;
     transform-style:preserve-3d}
   .viewport.open .photo-plane{opacity:1;visibility:visible;transition:opacity .45s .35s ease}
-  .photo-plane img{display:block;max-width:min(38vw,160px);max-height:min(30dvh,190px);
+  .photo-plane img{display:block;max-width:min(34vw,140px);max-height:min(26dvh,170px);
     width:auto;height:auto;object-fit:contain;border-radius:16px;
     border:3px solid rgba(255,255,255,.92);
     box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 44px color-mix(in srgb,var(--c1) 40%,transparent)}
@@ -1101,7 +1101,7 @@
   function orbitPhoto(){
     var plane = $('photoPlane');
     if (!plane || plane.hidden) return;
-    var a = 42; /* fixed in world: dragging rotates photo with rings around center */
+    var a = 0; /* fixed in world: dragging rotates photo with rings around center */
     plane.style.transform = 'translate(-50%,-50%) rotateY(' + a + 'deg) translateZ(150px) rotateY(' + (-a) + 'deg)';
   }
   (function spinLoop(){
