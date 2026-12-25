@@ -1176,9 +1176,11 @@
   }
   /* free shorteners, both send Access-Control-Allow-Origin: * so the page
      can read the result; tried in order, long link is the final fallback */
+  /* v.gd removed 2026-12-25: it shows an English interstitial page instead
+     of redirecting, recipients think the link is broken */
   var SHORTENERS = [
     'https://is.gd/create.php?format=json&url=',
-    'https://v.gd/create.php?format=json&url='
+    'https://is.gd/create.php?format=json&url='
   ];
   function tryShorten(api, longUrl){
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
