@@ -50,6 +50,12 @@
   .scene-img{position:absolute;left:3.5%;right:3.5%;bottom:3.5%;height:56%;width:93%;object-fit:cover;object-position:center 68%;
     border-radius:10px;border:1.5px solid var(--gold);box-shadow:0 18px 34px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.3);
     transform:translateZ(8px)}
+  /* pop-up cutouts: stand on base plane, rotateX(-40deg) compensates base tilt -> near vertical */
+  .pop{position:absolute;transform-origin:50% 100%;pointer-events:auto;cursor:grab;touch-action:none}
+  .pop:active{cursor:grabbing}
+  .pop img{display:block;height:100%;width:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+  .pop-shadow{position:absolute;height:16px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),transparent 70%)}
   .el{position:absolute;transform-origin:50% 100%;line-height:1;
     filter:drop-shadow(0 16px 10px rgba(0,0,0,.5)) saturate(1.15) contrast(1.05);text-shadow:0 2px 0 rgba(255,255,255,.25)}
   .el::before{content:"";position:absolute;left:50%;bottom:-7px;width:88%;height:15px;transform:translateX(-50%) rotateX(58deg);
@@ -282,8 +288,64 @@
     newyear:'https://i.imgur.com/55zEwt5.jpg'
     /* christmas: no real-object scene image yet, emoji fallback */
   };
+  /* valentine pop-up cutouts: [imgurId,left%,bottom%,heightPx,translateZ] three rows */
+  var POPUPS = {
+    valentine:[
+      ['zSVJZ5T',36,36,70,8],['Ud4aUVO',66,36,72,8],
+      ['M1fq7RW',50,19,84,34],
+      ['Ud4aUVO',19,4,98,62],['Q5rM75V',81,4,78,62]
+    ]
+  };
+  function makeDraggable(d){
+    d.addEventListener('pointerdown', function(e){
+      e.stopPropagation(); e.preventDefault();
+      var base = $('base').getBoundingClientRect();
+      var startX = e.clientX, startY = e.clientY;
+      var left0 = parseFloat(d.style.left), bottom0 = parseFloat(d.style.bottom);
+      d.style.zIndex = 20;
+      try{ d.setPointerCapture(e.pointerId); }catch(err){}
+      function mv(ev){
+        var nl = Math.max(6, Math.min(94, left0 + (ev.clientX - startX) / base.width * 100));
+        var nb = Math.max(1, Math.min(62, bottom0 - (ev.clientY - startY) / base.height * 100));
+        d.style.left = nl + '%'; d.style.bottom = nb + '%';
+        if (d._shadow){ d._shadow.style.left = nl + '%'; d._shadow.style.bottom = 'calc(' + nb + '% - 7px)'; }
+      }
+      function up(){
+        d.removeEventListener('pointermove', mv);
+        d.removeEventListener('pointerup', up);
+        d.removeEventListener('pointercancel', up);
+        d.style.zIndex = 3 + Math.round((+d.dataset.z) / 10);
+      }
+      d.addEventListener('pointermove', mv);
+      d.addEventListener('pointerup', up);
+      d.addEventListener('pointercancel', up);
+    });
+  }
   function buildElements(){
     var box = $('elements'); box.innerHTML = '';
+    if (POPUPS[festival]){
+      POPUPS[festival].forEach(function(it){
+        var sh = document.createElement('div');
+        sh.className = 'pop-shadow';
+        sh.style.left = it[1] + '%'; sh.style.bottom = 'calc(' + it[2] + '% - 7px)';
+        sh.style.width = Math.round(it[3] * 0.95) + 'px';
+        sh.style.transform = 'translateX(-50%) translateZ(' + (it[4] - 2) + 'px) scaleY(.45)';
+        box.appendChild(sh);
+        var d = document.createElement('div');
+        d.className = 'pop';
+        d.style.left = it[1] + '%'; d.style.bottom = it[2] + '%';
+        d.style.height = it[3] + 'px'; d.style.zIndex = 3 + Math.round(it[4] / 10);
+        d.dataset.z = it[4];
+        d.style.transform = 'translateX(-50%) translateZ(' + it[4] + 'px) rotateX(-40deg)';
+        var img = document.createElement('img');
+        img.src = 'https://i.imgur.com/' + it[0] + '.png'; img.alt = '立体元素'; img.draggable = false;
+        d.appendChild(img);
+        d._shadow = sh;
+        box.appendChild(d);
+        makeDraggable(d);
+      });
+      return;
+    }
     if (SCENE_IMGS[festival]){
       var img = document.createElement('img');
       img.className = 'scene-img'; img.src = SCENE_IMGS[festival];
@@ -605,7 +667,7 @@
     isOpen = open;
     scene.classList.toggle('open', open); renderCard();
     toggleLabel.textContent = open ? '合上贺卡' : '向上翻开';
-    $('hint').textContent = open ? '拖动旋转整张卡 · 点贺卡合上' : '点贺卡翻开 · 拖动旋转整张卡';
+    $('hint').textContent = open ? '拖空白转整卡 · 小元素可单独拖动 · 点贺卡合上' : '点贺卡翻开 · 拖动旋转整张卡';
     if (open && !userPaused) startMusic();
   }
   toggleBtn.addEventListener('click', function(){ setOpen(!isOpen); });
