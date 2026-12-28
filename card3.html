@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>翻折工作台</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;min-height:100dvh;
+    background:radial-gradient(120% 90% at 50% 0%,var(--bg2) 0%,var(--bg1) 55%,#0a0a12 100%);
+    transition:background .6s;overflow-x:hidden}
+  body[data-festival="birthday"]{--bg1:#3a1450;--bg2:#7b2d8b;--paper1:#fff7fb;--paper2:#ffe3f1;--cover1:#8e2a72;--cover2:#4a1240;--gold:#f3d27a;--ink:#5b2149;--accent:#ff7eb6}
+  body[data-festival="christmas"]{--bg1:#06231a;--bg2:#0d4a33;--paper1:#fdfaf2;--paper2:#f3ead2;--cover1:#14532d;--cover2:#052e1b;--gold:#e8c877;--ink:#274434;--accent:#d64541}
+  body[data-festival="newyear"]{--bg1:#101736;--bg2:#27357c;--paper1:#fbfcff;--paper2:#e3e9ff;--cover1:#27357c;--cover2:#0d1230;--gold:#f3d27a;--ink:#26306b;--accent:#ffcf5c}
+  body[data-festival="spring"]{--bg1:#4a0d0d;--bg2:#8c1d18;--paper1:#fffaf0;--paper2:#ffe9c9;--cover1:#b3271e;--cover2:#6d0f0f;--gold:#f6cf6b;--ink:#7a1a12;--accent:#ffb84d}
+  body[data-festival="valentine"]{--bg1:#3d0f2b;--bg2:#7c2150;--paper1:#fff7fa;--paper2:#ffe0ec;--cover1:#9c2b5e;--cover2:#4d1030;--gold:#f3cf8a;--ink:#6d1f45;--accent:#ff7aa8}
+  #stars{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  #stars i{position:absolute;border-radius:50%;opacity:.75;animation:tw 2.6s ease-in-out infinite alternate}
+  @keyframes tw{from{opacity:.25}to{opacity:.95}}
+  header{text-align:center;padding:18px 16px 2px;position:relative;z-index:2}
+  header .en{letter-spacing:.35em;font-size:11px;color:var(--gold);text-transform:uppercase}
+  header h1{margin:4px 0 2px;font-size:24px;font-weight:700}
+  header p{margin:0;font-size:13px;opacity:.85}
+  /* ---------- scene / card ---------- */
+  #scene{position:relative;height:min(74dvh,600px);min-height:470px;perspective:1300px;touch-action:none;cursor:grab;z-index:1}
+  #scene:active{cursor:grabbing}
+  #cardWrap{position:absolute;left:50%;top:52%;width:min(88vw,360px);height:min(70dvh,540px);min-height:450px;
+    transform:translate(-50%,-50%);transform-style:preserve-3d;will-change:transform}
+  .half{position:absolute;left:0;width:100%;height:50%;transform-style:preserve-3d}
+  /* lower base */
+  #base{bottom:0;border-radius:6px 6px 14px 14px;
+    background:
+      repeating-linear-gradient(0deg,rgba(0,0,0,.018) 0 2px,transparent 2px 4px),
+      linear-gradient(165deg,var(--paper1),var(--paper2));
+    box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.08),inset 0 14px 24px rgba(0,0,0,.10)}
+  #base::before{content:"";position:absolute;inset:10px;border:1.5px solid var(--gold);border-radius:4px 4px 10px 10px;opacity:.85;pointer-events:none}
+  #base::after{content:"";position:absolute;inset:14px;border:.75px solid var(--gold);border-radius:3px 3px 8px 8px;opacity:.55;pointer-events:none}
+  #base .edge{position:absolute;left:2px;right:2px;bottom:-7px;height:7px;border-radius:0 0 12px 12px;
+    background:linear-gradient(#e8e0cc,#b9ac8d);transform:rotateX(-72deg);transform-origin:top}
+  #crease{position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);z-index:5;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 12%,rgba(255,255,255,.65) 50%,rgba(0,0,0,.35) 88%,transparent)}
+  #blessingBox{position:absolute;left:8%;right:8%;top:9%;text-align:center;color:var(--ink);z-index:2}
+  #blessingBox .to{font-size:15px;font-weight:700;letter-spacing:.08em}
+  #blessingBox .bl{margin-top:5px;font-size:13.5px;line-height:1.65;white-space:pre-line}
+  #blessingBox .sign{margin-top:4px;font-size:12.5px;opacity:.8}
+  #elements{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+  .el{position:absolute;bottom:7%;transform:translateX(-50%);line-height:1;
+    filter:drop-shadow(0 10px 7px rgba(0,0,0,.35));text-shadow:0 2px 0 rgba(255,255,255,.25)}
+  .el::after{content:"";position:absolute;left:50%;bottom:-9px;width:74%;height:10px;transform:translateX(-50%);
+    background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.38),transparent 70%);border-radius:50%}
+  /* upper flap, hinged at the middle crease */
+  #flap{top:0;transform-origin:50% 100%;transform:rotateX(-178deg);transition:transform 1.15s cubic-bezier(.22,.9,.28,1);z-index:4}
+  #scene.open #flap{transform:rotateX(7deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+  #innerFace{border-radius:14px 14px 6px 6px;
+    background:
+      repeating-linear-gradient(0deg,rgba(0,0,0,.018) 0 2px,transparent 2px 4px),
+      linear-gradient(195deg,var(--paper1),var(--paper2));
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -16px 26px rgba(0,0,0,.12)}
+  #innerFace::before{content:"";position:absolute;inset:10px;border:1.5px solid var(--gold);border-radius:10px 10px 4px 4px;opacity:.85;pointer-events:none}
+  #innerFace::after{content:"";position:absolute;inset:14px;border:.75px solid var(--gold);border-radius:8px 8px 3px 3px;opacity:.55;pointer-events:none}
+  .corner{position:absolute;color:var(--gold);font-size:20px;line-height:1;opacity:.95;pointer-events:none;z-index:3}
+  .c-tl{top:12px;left:14px}.c-tr{top:12px;right:14px;transform:scaleX(-1)}
+  .c-bl{bottom:12px;left:14px;transform:scaleY(-1)}.c-br{bottom:12px;right:14px;transform:scale(-1)}
+  #photoFrame{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) rotate(-1.2deg);
+    width:min(46%,158px);aspect-ratio:3/4;background:#fff;padding:7px 7px 20px;border-radius:4px;
+    box-shadow:0 14px 28px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25)}
+  #photoFrame img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+  #photoPlaceholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    background:linear-gradient(160deg,var(--cover1),var(--cover2));color:#fff;border-radius:2px;text-align:center;padding:8px}
+  #photoPlaceholder .big{font-size:64px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+  #photoPlaceholder .cap{font-size:12px;letter-spacing:.2em;color:var(--gold)}
+  #innerTitle{position:absolute;left:0;right:0;bottom:5.5%;text-align:center;color:var(--ink);
+    font-size:15px;font-weight:700;letter-spacing:.28em}
+  /* cover = back of the flap */
+  #coverFace{transform:rotateX(180deg);border-radius:6px 6px 14px 14px;
+    background:
+      radial-gradient(90% 70% at 50% 32%,rgba(255,255,255,.20),transparent 60%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.022) 0 3px,transparent 3px 6px),
+      linear-gradient(165deg,var(--cover1),var(--cover2));
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 0 60px rgba(0,0,0,.35)}
+  #coverFace::before{content:"";position:absolute;inset:11px;border:2px solid var(--gold);border-radius:5px 5px 11px 11px;opacity:.95;pointer-events:none}
+  #coverFace::after{content:"";position:absolute;inset:16px;border:.8px solid var(--gold);border-radius:4px 4px 9px 9px;opacity:.6;pointer-events:none}
+  #coverMain{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:18px;text-align:center}
+  #coverEmoji{font-size:96px;line-height:1.05;filter:drop-shadow(0 16px 18px rgba(0,0,0,.5))}
+  #coverTitle{font-family:"Songti SC","STSong","SimSun",serif;font-size:34px;font-weight:900;letter-spacing:.22em;color:var(--gold);
+    text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 22px rgba(243,210,122,.35);margin-left:.22em}
+  #coverEn{font-size:11px;letter-spacing:.42em;color:#fff;opacity:.85;text-transform:uppercase;margin-left:.42em}
+  #coverTo{margin-top:7px;font-size:13px;color:#fff;opacity:.92;letter-spacing:.14em}
+  #flipHint{position:absolute;left:0;right:0;bottom:24px;text-align:center;color:var(--gold);font-size:12.5px;letter-spacing:.3em}
+  #flipHint .arr{display:block;font-size:17px;margin-bottom:1px}
+  #scene.open #flipHint{display:none}
+  #shadow{position:absolute;left:50%;bottom:4.5%;width:min(74vw,300px);height:34px;transform:translateX(-50%);
+    background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),transparent 70%);border-radius:50%;pointer-events:none}
+  #hint{text-align:center;font-size:12.5px;opacity:.85;padding:0 16px 6px;position:relative;z-index:2}
+  .bar{display:flex;gap:10px;justify-content:center;padding:6px 16px 14px;position:relative;z-index:2;flex-wrap:wrap}
+  .bar button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;
+    padding:9px 18px;border-radius:999px;font-size:14px;cursor:pointer;backdrop-filter:blur(4px)}
+  .bar button:active{transform:scale(.97)}
+  /* ---------- editor ---------- */
+  #editor{max-width:560px;margin:4px auto 34px;padding:18px;background:rgba(255,255,255,.96);color:#222;
+    border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.4);position:relative;z-index:2;width:calc(100% - 28px)}
+  #editor h3{margin:0 0 12px;font-size:17px}
+  #editor label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+  #editor input[type=text],#editor textarea{width:100%;padding:10px 12px;border:1px solid #ccc;border-radius:10px;font-size:15px;font-family:inherit}
+  #editor textarea{min-height:84px;resize:vertical;line-height:1.6}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid #ccc;background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+  .chip.active{background:#222;color:#fff;border-color:#222}
+  #shareBtn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:#c0392b;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  #shareBtn:disabled{opacity:.6}
+  #shareOut{width:100%;margin-top:10px;padding:10px;border:1px dashed #bbb;border-radius:10px;font-size:13px;word-break:break-all}
+  .tip{font-size:12.5px;color:#666;margin-top:6px;min-height:16px}
+  footer{text-align:center;font-size:11px;letter-spacing:.3em;opacity:.65;padding:0 0 22px}
+  body.view-mode #editor{display:none}
+  @media (prefers-reduced-motion:reduce){#flap{transition:none}#stars i{animation:none}}
+</style>
+</head>
+<body data-festival="christmas">
+<div id="stars"></div>
+<header>
+  <div class="en" id="introEn">Merry Christmas</div>
+  <h1 id="introTitle">圣诞快乐</h1>
+  <p id="introText">点贺卡往上翻开，拖动整张卡转一转。</p>
+</header>
+
+<div id="scene" aria-label="上下翻折贺卡">
+  <div id="shadow"></div>
+  <div id="cardWrap">
+    <div class="half" id="base">
+      <div id="blessingBox">
+        <div class="to" id="toText">致 亲爱的朋友</div>
+        <div class="bl" id="blessingText"></div>
+        <div class="sign" id="signText"></div>
+      </div>
+      <div id="elements"></div>
+      <div class="edge"></div>
+    </div>
+    <div class="half" id="flap">
+      <div class="face" id="innerFace">
+        <span class="corner c-tl">❧</span><span class="corner c-tr">❧</span>
+        <div id="photoFrame">
+          <img id="photoImg" alt="照片" hidden>
+          <div id="photoPlaceholder"><div class="big" id="phEmoji">🎄</div><div class="cap" id="phCap">圣诞快乐</div></div>
+        </div>
+        <div id="innerTitle">圣诞快乐</div>
+      </div>
+      <div class="face" id="coverFace">
+        <span class="corner c-tl">❧</span><span class="corner c-tr">❧</span>
+        <span class="corner c-bl">❧</span><span class="corner c-br">❧</span>
+        <div id="coverMain">
+          <div id="coverEmoji">🎄</div>
+          <div id="coverTitle">圣诞快乐</div>
+          <div id="coverEn">Merry Christmas</div>
+          <div id="coverTo">致 亲爱的朋友</div>
+        </div>
+        <div id="flipHint"><span class="arr">︿</span>向上翻开</div>
+      </div>
+    </div>
+    <div id="crease"></div>
+  </div>
+</div>
+
+<div id="hint">点贺卡翻开 · 拖动旋转整张卡</div>
+<div class="bar">
+  <button id="toggleBtn" type="button"><span id="toggleLabel">向上翻开</span></button>
+  <button id="musicBtn" type="button" aria-pressed="false"><span id="musicLabel">播放音乐</span></button>
+</div>
+
+<section id="editor">
+  <h3>翻折工作台 · 定制这张贺卡</h3>
+  <label>节日</label>
+  <div class="chips" id="festivalChips"></div>
+  <label for="nameInput">收卡人</label>
+  <input type="text" id="nameInput" maxlength="16" placeholder="亲爱的朋友">
+  <label for="blessingInput">祝福语</label>
+  <textarea id="blessingInput" maxlength="160"></textarea>
+  <label for="signInput">署名</label>
+  <input type="text" id="signInput" maxlength="20" placeholder="你的名字">
+  <label for="photoInput">照片（放上半张，不选就是节日图）</label>
+  <input type="file" id="photoInput" accept="image/*">
+  <div class="tip" id="photoTip"></div>
+  <button id="shareBtn" type="button">生成收卡链接</button>
+  <input type="text" id="shareOut" readonly hidden>
+  <div class="tip" id="copiedTip"></div>
+</section>
+
+<footer id="footerText">MERRY CHRISTMAS · 平安喜乐</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var scene = $('scene'), cardWrap = $('cardWrap');
+  var toggleBtn = $('toggleBtn'), toggleLabel = $('toggleLabel');
+  var musicBtn = $('musicBtn'), musicLabel = $('musicLabel');
+  var editor = $('editor');
+  var nameInput = $('nameInput'), blessingInput = $('blessingInput'), signInput = $('signInput');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- modes: workbench vs recipient (compact code), same encoding as card2 ---------- */
+  var params = new URLSearchParams(window.location.search);
+  var compactCode = /^\?[A-Za-z0-9_-]+(&.*)?$/.test(window.location.search) ? window.location.search.slice(1).split('&')[0] : null;
+  var viewMode = !!compactCode;
+  function decodeCompact(code){
+    try{
+      var b64 = String(code||'').replace(/-/g,'+').replace(/_/g,'/');
+      while (b64.length % 4) b64 += '=';
+      var parts = decodeURIComponent(escape(atob(b64))).split('\u001f');
+      var map = {b:'birthday',c:'christmas',n:'newyear',s:'spring',v:'valentine'};
+      if (!map[parts[0]]) return null;
+      var d = {f:map[parts[0]]};
+      if (parts[1]) d.n = parts[1];
+      if (parts[2]) d.b = parts[2];
+      if (parts[3]) d.s = parts[3];
+      if (parts[4]) d.p = parts[4];
+      return d;
+    }catch(e){ return null; }
+  }
+  var cardData = viewMode ? decodeCompact(compactCode) : null;
+  if (viewMode){
+    document.body.classList.add('view-mode');
+    if (editor){ editor.remove(); }
+  }
+
+  /* ---------------- festival templates ---------------- */
+  var FESTIVALS = {
+    birthday:{label:'生日',title:'生日快乐',en:'Happy Birthday',center:'🎂',
+      elements:[['🎈',13,52,0],['🎁',30,44,26],['🎂',50,62,46],['🕯️',69,42,26],['🎈',87,52,0]],
+      blessing:'愿新的一岁，有光有暖，有人陪伴；\n所求皆如愿，所行皆坦途。',
+      footer:'HAPPY BIRTHDAY · 岁岁年年'},
+    christmas:{label:'圣诞',title:'圣诞快乐',en:'Merry Christmas',center:'🎄',
+      elements:[['🎁',12,46,0],['🔔',29,42,26],['🎄',50,66,46],['🧦',71,44,26],['⭐',88,42,0]],
+      blessing:'铃儿响叮当，愿你被温暖包围；\n平安喜乐，万事顺意。',
+      footer:'MERRY CHRISTMAS · 平安喜乐'},
+    newyear:{label:'元旦',title:'元旦快乐',en:'Happy New Year',center:'🎆',
+      elements:[['🏮',12,46,0],['🎊',29,42,26],['🎆',50,66,46],['🥂',71,44,26],['⭐',88,42,0]],
+      blessing:'新年新气象，愿你所愿皆成真；\n日子滚烫，未来可期。',
+      footer:'HAPPY NEW YEAR · 万事胜意'},
+    spring:{label:'春节',title:'新春快乐',en:'Gong Xi Fa Cai',center:'🏮',
+      elements:[['🧨',12,46,0],['🧧',29,44,26],['🏮',50,66,46],['福',71,44,26],['🍊',88,44,0]],
+      blessing:'福星高照，愿你阖家安康；\n财源广进，笑口常开。',
+      footer:'HAPPY SPRING FESTIVAL · 万事如意'},
+    valentine:{label:'情人节',title:'情人节快乐',en:'Happy Valentines Day',center:'💖',
+      elements:[['🌹',12,48,0],['🍫',29,42,26],['💖',50,64,46],['🧸',71,46,26],['💌',88,42,0]],
+      blessing:'心之所向，皆是你；\n愿岁岁年年，都有你在身边。',
+      footer:'HAPPY VALENTINES DAY · 心之所向'}
+  };
+  var festival = 'christmas';
+
+  (function stars(){
+    var box = $('stars'), cols = ['#ffffff','#ffd166','#ff9ec4','#9be9ff'];
+    for (var i = 0; i < 60; i++){
+      var s = document.createElement('i'), size = 1.5 + Math.random() * 3;
+      s.style.width = size + 'px'; s.style.height = size + 'px';
+      s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%';
+      s.style.background = cols[(Math.random() * cols.length) | 0];
+      s.style.boxShadow = '0 0 8px ' + s.style.background;
+      s.style.animationDuration = (1.6 + Math.random() * 3) + 's';
+      s.style.animationDelay = (-Math.random() * 3) + 's';
+      box.appendChild(s);
+    }
+  })();
+
+  function buildElements(){
+    var box = $('elements'); box.innerHTML = '';
+    FESTIVALS[festival].elements.forEach(function(it){
+      var d = document.createElement('div');
+      d.className = 'el'; d.textContent = it[0];
+      d.style.left = it[1] + '%';
+      d.style.fontSize = it[2] + 'px';
+      d.style.transform = 'translateX(-50%) translateZ(' + it[3] + 'px)';
+      if (it[0] === '福'){ d.style.color = '#c0392b'; d.style.fontWeight = '900'; }
+      box.appendChild(d);
+    });
+  }
+
+  function syncText(){
+    var f = FESTIVALS[festival];
+    var name = nameInput.value.trim() || '亲爱的朋友';
+    $('introEn').textContent = f.en;
+    $('introTitle').textContent = f.title;
+    $('footerText').textContent = f.footer;
+    $('coverEmoji').textContent = f.center;
+    $('coverTitle').textContent = f.title;
+    $('coverEn').textContent = f.en;
+    $('coverTo').textContent = '致 ' + name;
+    $('phEmoji').textContent = f.center;
+    $('phCap').textContent = f.title;
+    $('innerTitle').textContent = f.title;
+    $('toText').textContent = '致 ' + name;
+    $('blessingText').textContent = blessingInput.value.trim() || f.blessing;
+    var sign = signInput.value.trim();
+    $('signText').textContent = sign ? '—— ' + sign : '';
+    document.title = viewMode ? (f.title + ' · 致' + name) : '翻折工作台';
+    buildElements();
+    markShareStale();
+  }
+
+  var festivalChips = $('festivalChips');
+  if (festivalChips){
+    Object.keys(FESTIVALS).forEach(function(key){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.dataset.key = key;
+      b.textContent = FESTIVALS[key].center + ' ' + FESTIVALS[key].label;
+      b.addEventListener('click', function(){ applyFestival(key, true); });
+      festivalChips.appendChild(b);
+    });
+  }
+  function markFestival(){
+    if (!festivalChips) return;
+    Array.prototype.forEach.call(festivalChips.children, function(c){
+      c.classList.toggle('active', c.dataset.key === festival);
+    });
+  }
+  function applyFestival(key, fromUser){
+    festival = key;
+    document.body.dataset.festival = key;
+    blessingInput.value = FESTIVALS[key].blessing;
+    markFestival(); syncText(); setMusicUI();
+    if (fromUser){
+      if (!userPaused && isOpen) startMusic();
+      else invalidateMusic();
+    }
+  }
+  [nameInput, blessingInput, signInput].forEach(function(el){
+    el.addEventListener('input', syncText);
+  });
+
+  var audio = null, musicOn = false, userPaused = false;
+  function seq(s){
+    return s.trim().split(/\s+/).map(function(tok){
+      var p = tok.split(':');
+      return [parseInt(p[0], 10), p[1] ? parseFloat(p[1]) : 1];
+    });
+  }
+  function chordBars(list){
+    return list.map(function(c, i){ return [c[0], i * 4, c[1], !!c[2]]; });
+  }
+  var CH_C = [48, 60], CH_F = [41, 53], CH_G = [43, 55],
+      CH_Am = [45, 57, 1], CH_Dm = [38, 50, 1];
+  var TUNES = {
+    birthday:{ name:'生日快乐', beat:0.62, octave:12, vol:0.20, type:'sine', harm:0.14,
+      doubleVol:0.045, minDecay:1.6, rest:2, accomp:'sparse',
+      melody:seq('62:.75 62:.25 64 62 67 66:2 62:.75 62:.25 64 62 69 67:2 ' +
+                 '62:.75 62:.25 74 71 67 66 64:2 72:.75 72:.25 71 67 69 67:2.5'),
+      bass:[[43,0],[50,6],[43,12],[48,18],[43,21]] },
+    christmas:{ name:'铃儿响叮当', beat:0.42, octave:12, vol:0.19, type:'sine', harm:0.22,
+      doubleVol:0.025, minDecay:0.9, rest:2, accomp:'march', bells:true,
+      melody:seq('64 64 64:2 64 64 64:2 64 67 60 62 64:4 ' +
+                 '65 65 65 65 65 64 64 64 64 62 62 64 62:2 67:2 ' +
+                 '64 64 64:2 64 64 64:2 64 67 60 62 64:4 ' +
+                 '65 65 65 65 65 64 64 64 67 67 65 62 60:4'),
+      chords:chordBars([CH_C,CH_C,CH_C,CH_C,CH_F,CH_C,CH_G,CH_G,
+                        CH_C,CH_C,CH_C,CH_C,CH_F,CH_C,CH_G,CH_C]) },
+    newyear:{ name:'欢乐颂', beat:0.46, octave:12, vol:0.20, type:'triangle', harm:0.10,
+      doubleVol:0.035, minDecay:1.1, rest:2, accomp:'march',
+      melody:seq('64 64 65 67 67 65 64 62 60 60 62 64 64:1.5 62:.5 62:2 ' +
+                 '64 64 65 67 67 65 64 62 60 60 62 64 62:1.5 60:.5 60:2 ' +
+                 '62 62 64 60 62 64 65 64 60 62 64 62 60 62 55:2 ' +
+                 '64 64 65 67 67 65 64 62 60 60 62 64 62:1.5 60:.5 60:2'),
+      chords:chordBars([CH_C,CH_G,CH_C,CH_G,CH_C,CH_G,CH_C,CH_C,
+                        CH_G,CH_C,CH_C,CH_G,CH_C,CH_G,CH_C,CH_C]) },
+    spring:{ name:'喜庆民乐', beat:0.38, octave:0, vol:0.20, type:'triangle', harm:0.06,
+      doubleVol:0, minDecay:0, rest:1, accomp:'folk', pluck:true, drum:true,
+      melody:seq('76:.5 79:.5 81 79:.5 76:.5 74 ' +
+                 '72:.5 74:.5 76 79 76 ' +
+                 '81:.5 79:.5 76:.5 79:.5 81 84 ' +
+                 '81:.5 79:.5 76 74:2 ' +
+                 '76:.5 79:.5 81 84:.5 81:.5 79 ' +
+                 '81:.5 79:.5 76:.5 74:.5 72 74 ' +
+                 '76:.5 74:.5 72:.5 74:.5 76 79 ' +
+                 '76 74:.5 72:.5 72:2'),
+      chords:chordBars([CH_C,CH_C,CH_F,CH_G,CH_C,CH_F,CH_G,CH_C]) },
+    valentine:{ name:'心动旋律', beat:0.72, octave:0, vol:0.17, type:'sine', harm:0.08,
+      doubleVol:0, minDecay:2.2, rest:2, accomp:'arp',
+      melody:seq('76:2 74 72 69:2 72:2 74:2 76 79 76:3 74 ' +
+                 '72:2 74 76 77:2 76 74 74:2 72:2 72:4'),
+      chords:chordBars([CH_C,CH_Am,CH_F,CH_C,CH_F,CH_Dm,CH_G,CH_C]) }
+  };
+  Object.keys(TUNES).forEach(function(k){
+    TUNES[k].loopBeats = TUNES[k].melody.reduce(function(sum, n){ return sum + n[1]; }, 0);
+  });
+  function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  function buildAudio(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var ac = new AC(), master = ac.createGain(); master.gain.value = 0.55;
+    var comp = ac.createDynamicsCompressor();
+    master.connect(comp); comp.connect(ac.destination);
+    var delay = ac.createDelay(1); delay.delayTime.value = 0.27;
+    var fb = ac.createGain(); fb.gain.value = 0.24;
+    var wet = ac.createGain(); wet.gain.value = 0.16;
+    master.connect(delay); delay.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(comp);
+    return { ac:ac, master:master, nextLoopAt:0, timer:null, tuneKey:null, voices:[] };
+  }
+  function note(midi, at, dur, vol, type, decay, harmFactor){
+    var ac = audio.ac;
+    var tail = decay || Math.max(dur, 1.6);
+    var osc = ac.createOscillator(); osc.type = type || 'sine';
+    osc.frequency.value = midiHz(midi);
+    var harm = ac.createOscillator(); harm.type = 'sine';
+    harm.frequency.value = midiHz(midi) * 3;
+    var g = ac.createGain(), hg = ac.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + tail);
+    hg.gain.setValueAtTime(0, at);
+    hg.gain.linearRampToValueAtTime(vol * (harmFactor == null ? 0.14 : harmFactor), at + 0.008);
+    hg.gain.exponentialRampToValueAtTime(0.0001, at + Math.min(0.7, tail));
+    osc.connect(g); g.connect(audio.master);
+    harm.connect(hg); hg.connect(audio.master);
+    osc.start(at); osc.stop(at + tail + 0.1);
+    harm.start(at); harm.stop(at + Math.min(0.8, tail + 0.1));
+    audio.voices.push({ oscs:[osc, harm], gains:[g, hg], end:at + tail + 0.1 });
+  }
+  function thump(at, vol){
+    var ac = audio.ac;
+    var osc = ac.createOscillator(); osc.type = 'sine';
+    osc.frequency.setValueAtTime(165, at);
+    osc.frequency.exponentialRampToValueAtTime(52, at + 0.16);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(vol, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+    osc.connect(g); g.connect(audio.master);
+    osc.start(at); osc.stop(at + 0.3);
+    audio.voices.push({ oscs:[osc], gains:[g], end:at + 0.3 });
+  }
+  function stopVoices(){
+    if (!audio) return;
+    var now = audio.ac.currentTime;
+    audio.voices.forEach(function(v){
+      v.gains.forEach(function(g){
+        try{
+          g.gain.cancelScheduledValues(now);
+          g.gain.setTargetAtTime(0, now, 0.03);
+        }catch(e){}
+      });
+      v.oscs.forEach(function(o){ try{ o.stop(now + 0.15); }catch(e){} });
+    });
+    audio.voices = [];
+  }
+  function scheduleLoop(startAt, tune){
+    var t = startAt;
+    tune.melody.forEach(function(n){
+      var durSec = n[1] * tune.beat;
+      var decay = tune.pluck ? durSec + 0.35 : Math.max(durSec + 0.9, tune.minDecay);
+      note(n[0] + tune.octave, t, durSec, tune.vol, tune.type, decay, tune.harm);
+      if (tune.doubleVol) note(n[0], t, durSec, tune.doubleVol, 'triangle', decay, 0.03);
+      t += durSec;
+    });
+    if (tune.bass){
+      tune.bass.forEach(function(b){
+        var at = startAt + b[1] * tune.beat;
+        note(b[0], at, 3.2, 0.055, 'triangle', 3.2, 0.04);
+        note(b[0] + 7, at + 0.02, 3.0, 0.028, 'sine', 3.0, 0.04);
+      });
+    }
+    if (tune.chords){
+      tune.chords.forEach(function(c){
+        var bass = c[0], at = startAt + c[1] * tune.beat, triad = c[2], third = c[3] ? 3 : 4;
+        note(bass, at, tune.beat * 2, 0.052, 'triangle', Math.max(tune.beat * 2, 1.1), 0.04);
+        if (tune.accomp === 'march'){
+          note(bass + 7, at + tune.beat * 2, tune.beat, 0.034, 'triangle', 0.7, 0.03);
+          [1, 3].forEach(function(beatOff){
+            [0, third, 7].forEach(function(iv){
+              note(triad + iv, at + beatOff * tune.beat, tune.beat, 0.017, 'triangle', 0.45, 0.02);
+            });
+          });
+        } else if (tune.accomp === 'folk'){
+          note(bass + 7, at + tune.beat * 2, tune.beat, 0.038, 'triangle', 0.55, 0.03);
+          [12, 19, 24, 19, 12, 19, 24, 19].forEach(function(iv, i){
+            note(bass + iv, at + i * tune.beat / 2, tune.beat / 2, 0.015, 'triangle', 0.34, 0.02);
+          });
+          if (tune.drum){ thump(at, 0.13); thump(at + tune.beat * 2, 0.09); }
+        } else if (tune.accomp === 'arp'){
+          [0, 7, 12, 7, third, 7, 12, 7].forEach(function(iv, i){
+            note(triad + iv, at + i * tune.beat / 2, tune.beat / 2, 0.021, 'sine', 1.5, 0.06);
+          });
+        }
+      });
+    }
+    if (tune.bells){
+      for (var i = 0; i < tune.loopBeats; i++){
+        note(i % 2 ? 91 : 88, startAt + i * tune.beat, 0.3, 0.010, 'sine', 0.35, 0.25);
+      }
+    }
+  }
+  function schedulerTick(){
+    if (!audio || !musicOn) return;
+    var now = audio.ac.currentTime;
+    audio.voices = audio.voices.filter(function(v){ return v.end > now; });
+    var tune = TUNES[audio.tuneKey] || TUNES.birthday;
+    while (audio.nextLoopAt < now + 1.2){
+      scheduleLoop(audio.nextLoopAt, tune);
+      audio.nextLoopAt += (tune.loopBeats + tune.rest) * tune.beat;
+    }
+  }
+  function setMusicUI(){
+    var name = (TUNES[festival] || TUNES.birthday).name;
+    musicBtn.classList.toggle('playing', musicOn);
+    musicBtn.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+    musicBtn.setAttribute('aria-label', (musicOn ? '暂停音乐：' : '播放音乐：') + name);
+    musicLabel.textContent = (musicOn ? '暂停·' : '播放·') + name;
+  }
+  function startMusic(){
+    if (!audio) audio = buildAudio();
+    if (!audio) return;
+    if (audio.ac.state === 'suspended') audio.ac.resume();
+    if (audio.timer && audio.tuneKey === festival){
+      /* same tune already scheduled (playing or paused) — just resume it */
+      musicOn = true;
+      setMusicUI();
+      return;
+    }
+    /* new tune (or first play): silence the old one, start this festival's from the top */
+    stopVoices();
+    if (audio.timer){ clearInterval(audio.timer); audio.timer = null; }
+    audio.tuneKey = festival;
+    audio.nextLoopAt = audio.ac.currentTime + 0.08;
+    musicOn = true;
+    schedulerTick();
+    audio.timer = setInterval(schedulerTick, 400);
+    setMusicUI();
+  }
+  function pauseMusic(){
+    if (audio && audio.ac.state === 'running') audio.ac.suspend();
+    musicOn = false; setMusicUI();
+  }
+  function invalidateMusic(){
+    /* festival changed while paused: drop the old tune so resuming plays the new one */
+    if (!audio) return;
+    stopVoices();
+    if (audio.timer){ clearInterval(audio.timer); audio.timer = null; }
+    audio.tuneKey = null;
+  }
+  musicBtn.addEventListener('click', function(){
+    if (musicOn){ userPaused = true; pauseMusic(); }
+    else { userPaused = false; startMusic(); }
+  });
+
+
+
+  /* ---------------- flip open/close + manual drag rotate whole card ---------------- */
+  var isOpen = false;
+  var viewRX = 0, viewRY = 0, velRX = 0, velRY = 0, dragging = false, rafId = null;
+  function renderCard(){
+    cardWrap.style.transform = 'translate(-50%,-50%) rotateX(' + viewRX + 'deg) rotateY(' + viewRY + 'deg)';
+  }
+  function settleLoop(){
+    if (dragging){ rafId = null; return; }
+    viewRY += velRY; viewRX += velRX;
+    velRY *= 0.92; velRX *= 0.92;
+    /* ease back toward front */
+    viewRY += (0 - viewRY) * 0.045;
+    viewRX += (0 - viewRX) * 0.045;
+    viewRY = Math.max(-42, Math.min(42, viewRY));
+    viewRX = Math.max(-20, Math.min(20, viewRX));
+    renderCard();
+    if (Math.abs(viewRY) > 0.05 || Math.abs(viewRX) > 0.05 || Math.abs(velRY) > 0.02){
+      rafId = requestAnimationFrame(settleLoop);
+    } else {
+      viewRX = 0; viewRY = 0; velRX = 0; velRY = 0; renderCard(); rafId = null;
+    }
+  }
+  function kickSettle(){ if (!rafId && !reduced) rafId = requestAnimationFrame(settleLoop); }
+  function setOpen(open){
+    isOpen = open;
+    scene.classList.toggle('open', open);
+    toggleLabel.textContent = open ? '合上贺卡' : '向上翻开';
+    $('hint').textContent = open ? '拖动旋转整张卡 · 点贺卡合上' : '点贺卡翻开 · 拖动旋转整张卡';
+    if (open && !userPaused) startMusic();
+  }
+  toggleBtn.addEventListener('click', function(){ setOpen(!isOpen); });
+
+  var drag = null;
+  scene.addEventListener('pointerdown', function(e){
+    dragging = true; velRX = 0; velRY = 0;
+    drag = { x:e.clientX, y:e.clientY, moved:0 };
+    try { scene.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  scene.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.x = e.clientX; drag.y = e.clientY;
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    var beforeRY = viewRY, beforeRX = viewRX;
+    viewRY = Math.max(-42, Math.min(42, viewRY + dx * 0.30));
+    viewRX = Math.max(-20, Math.min(20, viewRX - dy * 0.18));
+    velRY = velRY * 0.65 + (viewRY - beforeRY) * 0.35;
+    velRX = velRX * 0.65 + (viewRX - beforeRX) * 0.35;
+    renderCard();
+  });
+  function endDrag(){
+    if (!drag) return;
+    var wasTap = drag.moved < 9;
+    drag = null; dragging = false;
+    if (wasTap) setOpen(!isOpen);
+    else kickSettle();
+  }
+  scene.addEventListener('pointerup', endDrag);
+  scene.addEventListener('pointercancel', endDrag);
+
+  /* ---------------- photo (Imgur, same as card2) ---------------- */
+  var photoId = (cardData && cardData.p) || '';
+  function applyPhoto(){
+    var img = $('photoImg'), ph = $('photoPlaceholder');
+    if (photoId){ img.src = 'https://i.imgur.com/' + photoId + '.jpg'; img.hidden = false; ph.style.display = 'none'; }
+    else { img.hidden = true; img.removeAttribute('src'); ph.style.display = 'flex'; }
+  }
+  applyPhoto();
+  var photoInput = $('photoInput');
+  if (photoInput) photoInput.addEventListener('change', function(){
+    var file = photoInput.files && photoInput.files[0];
+    if (!file) return;
+    var tip = $('photoTip'); tip.textContent = '照片上传中…';
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){
+      var max = 1400, w = im.naturalWidth, h = im.naturalHeight;
+      var scale = Math.min(1, max / Math.max(w, h));
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(w * scale); cv.height = Math.round(h * scale);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      cv.toBlob(function(blob){
+        var fd = new FormData(); fd.append('image', blob, 'photo.jpg');
+        fetch('https://api.imgur.com/3/image', {method:'POST',
+          headers:{'Authorization':'Client-ID 546c25a59c58ad7'}, body:fd})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if (j && j.success && j.data && j.data.id){
+            photoId = j.data.id; applyPhoto(); markShareStale();
+            if (!isOpen) setOpen(true);
+            tip.textContent = '照片已放好，生成链接发给对方';
+          } else throw new Error('upload failed');
+        })
+        .catch(function(){ tip.textContent = '照片上传失败，换张照片再试'; });
+      }, 'image/jpeg', 0.88);
+    };
+    im.onerror = function(){ tip.textContent = '这张照片读不出来，换一张'; };
+    im.src = url;
+  });
+
+  /* ---------------- recipient link: direct compact, is.gd only over 200 ---------------- */
+  function longCardLink(){
+    var map = {birthday:'b',christmas:'c',newyear:'n',spring:'s',valentine:'v'};
+    var name = nameInput.value.trim();
+    var blessing = blessingInput.value.trim();
+    if (blessing === FESTIVALS[festival].blessing) blessing = '';
+    var raw = [map[festival]||'c', name === '亲爱的朋友' ? '' : name, blessing,
+               signInput.value.trim(), photoId || ''].join('\u001f').replace(/\u001f+$/,'');
+    var code = btoa(unescape(encodeURIComponent(raw))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    return window.location.origin + window.location.pathname + '?' + code;
+  }
+  function markShareStale(){
+    var tip = $('copiedTip'), out = $('shareOut');
+    if (tip && out && !out.hidden) tip.textContent = '内容已修改，重新点「生成收卡链接」';
+  }
+  var SHORTENERS = ['https://is.gd/create.php?format=json&url='];
+  function shorten(longUrl){
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 7000) : null;
+    return fetch(SHORTENERS[0] + encodeURIComponent(longUrl), ctrl ? { signal: ctrl.signal } : {})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (timer) clearTimeout(timer);
+        if (j && typeof j.shorturl === 'string' && j.shorturl.indexOf('https://') === 0) return j.shorturl;
+        throw new Error('no shorturl');
+      })
+      .catch(function(e){ if (timer) clearTimeout(timer); throw e; });
+  }
+  var shareBtn = $('shareBtn');
+  if (shareBtn) shareBtn.addEventListener('click', function(){
+    var out = $('shareOut'), tip = $('copiedTip');
+    var longUrl = longCardLink();
+    shareBtn.disabled = true;
+    out.hidden = false; out.value = '生成中…'; tip.textContent = '正在生成链接…';
+    function finish(url, isShort){
+      shareBtn.disabled = false;
+      out.value = url; out.focus(); out.select();
+      function done(){
+        tip.textContent = isShort ? '已复制收卡链接（' + url.length + '字符），直接发给对方'
+          : '短链生成失败，已复制完整链接（较长，发送时别截断）';
+      }
+      function fallback(){
+        try{ document.execCommand('copy'); done(); }
+        catch(e){ tip.textContent = '已生成，长按上面这段复制'; }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(done, fallback);
+      } else fallback();
+    }
+    if (longUrl.length <= 200) finish(longUrl, true);
+    else shorten(longUrl).then(
+      function(shortUrl){ finish(shortUrl, true); },
+      function(){ finish(longUrl, false); }
+    );
+  });
+
+  /* ---------------- init ---------------- */
+  if (viewMode){
+    var d = cardData || {};
+    applyFestival(FESTIVALS[d.f] ? d.f : 'christmas', false);
+    if (typeof d.n === 'string' && d.n.trim()) nameInput.value = d.n.slice(0, 16);
+    if (typeof d.b === 'string' && d.b.trim()) blessingInput.value = d.b.slice(0, 160);
+    if (typeof d.s === 'string') signInput.value = d.s.slice(0, 20);
+    syncText();
+  } else {
+    applyFestival('christmas', false);
+  }
+  setMusicUI();
+  renderCard();
+})();
+</script>
+</body>
+</html>
