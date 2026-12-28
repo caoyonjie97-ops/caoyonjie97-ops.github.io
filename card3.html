@@ -55,8 +55,8 @@
     background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.45),transparent 70%);border-radius:50%}
   /* upper flap, hinged at the middle crease */
   #flap{top:0;transform-origin:50% 100%;transform:rotateX(-178deg);transition:transform 1.15s cubic-bezier(.22,.9,.28,1);z-index:4}
-  #scene.open #flap{transform:rotateX(17deg)}
-  #scene.open #base{transform:rotateX(35deg)}
+  #scene.open #flap{transform:rotateX(20deg)}
+  #scene.open #base{transform:rotateX(40deg)}
   #scene.open #cardWrap{top:47%}
   #elements,#blessingBox{opacity:0;transition:opacity .5s ease}
   #scene.open #elements,#scene.open #blessingBox{opacity:1;transition:opacity .6s ease .55s}
@@ -274,13 +274,21 @@
 
   function buildElements(){
     var box = $('elements'); box.innerHTML = '';
-    FESTIVALS[festival].elements.forEach(function(it){
+    /* three distinct rows: back small/high near crease, mid staggered, front big/low */
+    var slots = [
+      [13,27,55,6],[37,24,57,6],[63,29,55,6],[87,25,57,6],
+      [22,38,34,34],[44,35,32,34],[66,40,34,34],[88,35,32,34],
+      [27,52,6,66],[55,56,4,66],[82,50,6,66]
+    ];
+    FESTIVALS[festival].elements.forEach(function(it, i){
+      var sl = slots[i] || slots[slots.length-1];
       var d = document.createElement('div');
       d.className = 'el'; d.textContent = it[0];
-      d.style.left = it[1] + '%';
-      d.style.fontSize = Math.round(it[2]*0.8) + 'px';
-      d.style.bottom = ((it[4] != null ? it[4] : 7) * 1.18) + '%';
-      d.style.transform = 'translateX(-50%) translateZ(' + it[3] + 'px) rotateX(-35deg)';
+      d.style.left = sl[0] + '%';
+      d.style.fontSize = sl[1] + 'px';
+      d.style.bottom = sl[2] + '%';
+      d.style.zIndex = i < 4 ? 1 : (i < 8 ? 2 : 3);
+      d.style.transform = 'translateX(-50%) translateZ(' + sl[3] + 'px) rotateX(-40deg)';
       if (it[0] === '福'){ d.style.color = '#c0392b'; d.style.fontWeight = '900'; }
       box.appendChild(d);
     });
