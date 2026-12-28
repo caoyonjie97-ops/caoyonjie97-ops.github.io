@@ -23,7 +23,7 @@
   header h1{margin:4px 0 2px;font-size:24px;font-weight:700}
   header p{margin:0;font-size:13px;opacity:.85}
   /* ---------- scene / card ---------- */
-  #scene{position:relative;height:min(74dvh,600px);min-height:470px;perspective:1300px;touch-action:none;cursor:grab;z-index:1}
+  #scene{user-select:none;-webkit-user-select:none;position:relative;height:min(74dvh,600px);min-height:470px;perspective:1300px;touch-action:none;cursor:grab;z-index:1}
   #scene:active{cursor:grabbing}
   #cardWrap{position:absolute;left:50%;top:40%;transition:top 1s cubic-bezier(.22,.9,.28,1);width:min(88vw,360px);height:min(70dvh,540px);min-height:450px;
     transform:translate(-50%,-50%);transform-style:preserve-3d;will-change:transform}
@@ -67,10 +67,10 @@
   .c-tl{top:12px;left:14px}.c-tr{top:12px;right:14px;transform:scaleX(-1)}
   .c-bl{bottom:12px;left:14px;transform:scaleY(-1)}.c-br{bottom:12px;right:14px;transform:scale(-1)}
   #photoFrame{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-1.2deg);
-    width:min(46%,158px);aspect-ratio:3/4;background:#fff;padding:7px 7px 20px;border-radius:4px;
-    box-shadow:0 14px 28px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25)}
-  #photoFrame img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
-  #photoPlaceholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    width:min(37%,128px);height:min(49.3vw,171px);background:#fff;padding:7px 7px 20px;border-radius:4px;
+    box-shadow:0 14px 28px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25);overflow:hidden}
+  #photoFrame img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+  #photoPlaceholder{position:absolute;left:7px;right:7px;top:7px;bottom:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
     background:linear-gradient(160deg,var(--cover1),var(--cover2));color:#fff;border-radius:2px;text-align:center;padding:8px}
   #photoPlaceholder .big{font-size:64px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
   #photoPlaceholder .cap{font-size:12px;letter-spacing:.2em;color:var(--gold)}
@@ -86,12 +86,12 @@
   #coverFace::before{content:"";position:absolute;inset:11px;border:2px solid var(--gold);border-radius:5px 5px 11px 11px;opacity:.95;pointer-events:none}
   #coverFace::after{content:"";position:absolute;inset:16px;border:.8px solid var(--gold);border-radius:4px 4px 9px 9px;opacity:.6;pointer-events:none}
   #coverMain{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:18px;text-align:center}
-  #coverEmoji{font-size:96px;line-height:1.05;filter:drop-shadow(0 16px 18px rgba(0,0,0,.5))}
+  #coverEmoji{font-size:82px;line-height:1.05;filter:drop-shadow(0 16px 18px rgba(0,0,0,.5))}
   #coverTitle{font-family:"Songti SC","STSong","SimSun",serif;font-size:34px;font-weight:900;letter-spacing:.22em;color:var(--gold);
     text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 22px rgba(243,210,122,.35);margin-left:.22em}
   #coverEn{font-size:11px;letter-spacing:.42em;color:#fff;opacity:.85;text-transform:uppercase;margin-left:.42em}
   #coverTo{margin-top:7px;font-size:13px;color:#fff;opacity:.92;letter-spacing:.14em}
-  #flipHint{position:absolute;left:0;right:0;bottom:24px;text-align:center;color:var(--gold);font-size:12.5px;letter-spacing:.3em}
+  #flipHint{position:absolute;left:0;right:0;bottom:13px;text-align:center;color:var(--gold);font-size:12.5px;letter-spacing:.3em}
   #flipHint .arr{display:block;font-size:17px;margin-bottom:1px}
   #scene.open #flipHint{display:none}
   #shadow{position:absolute;left:50%;bottom:4.5%;width:min(74vw,300px);height:34px;transform:translateX(-50%);
