@@ -25,7 +25,7 @@
   /* ---------- scene / card ---------- */
   #scene{position:relative;height:min(74dvh,600px);min-height:470px;perspective:1300px;touch-action:none;cursor:grab;z-index:1}
   #scene:active{cursor:grabbing}
-  #cardWrap{position:absolute;left:50%;top:52%;width:min(88vw,360px);height:min(70dvh,540px);min-height:450px;
+  #cardWrap{position:absolute;left:50%;top:40%;transition:top 1s cubic-bezier(.22,.9,.28,1);width:min(88vw,360px);height:min(70dvh,540px);min-height:450px;
     transform:translate(-50%,-50%);transform-style:preserve-3d;will-change:transform}
   .half{position:absolute;left:0;width:100%;height:50%;transform-style:preserve-3d}
   /* lower base */
@@ -52,6 +52,9 @@
   /* upper flap, hinged at the middle crease */
   #flap{top:0;transform-origin:50% 100%;transform:rotateX(-178deg);transition:transform 1.15s cubic-bezier(.22,.9,.28,1);z-index:4}
   #scene.open #flap{transform:rotateX(7deg)}
+  #scene.open #cardWrap{top:52%}
+  #elements,#blessingBox{opacity:0;transition:opacity .5s ease}
+  #scene.open #elements,#scene.open #blessingBox{opacity:1;transition:opacity .6s ease .55s}
   .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
   #innerFace{border-radius:14px 14px 6px 6px;
     background:
@@ -63,7 +66,7 @@
   .corner{position:absolute;color:var(--gold);font-size:20px;line-height:1;opacity:.95;pointer-events:none;z-index:3}
   .c-tl{top:12px;left:14px}.c-tr{top:12px;right:14px;transform:scaleX(-1)}
   .c-bl{bottom:12px;left:14px;transform:scaleY(-1)}.c-br{bottom:12px;right:14px;transform:scale(-1)}
-  #photoFrame{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) rotate(-1.2deg);
+  #photoFrame{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-1.2deg);
     width:min(46%,158px);aspect-ratio:3/4;background:#fff;padding:7px 7px 20px;border-radius:4px;
     box-shadow:0 14px 28px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25)}
   #photoFrame img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
@@ -607,7 +610,7 @@
   var photoId = (cardData && cardData.p) || '';
   function applyPhoto(){
     var img = $('photoImg'), ph = $('photoPlaceholder');
-    if (photoId){ img.src = 'https://i.imgur.com/' + photoId + '.jpg'; img.hidden = false; ph.style.display = 'none'; }
+    if (photoId){ img.onerror = function(){ img.hidden = true; ph.style.display = 'flex'; }; img.src = 'https://i.imgur.com/' + photoId + '.jpg'; img.hidden = false; ph.style.display = 'none'; }
     else { img.hidden = true; img.removeAttribute('src'); ph.style.display = 'flex'; }
   }
   applyPhoto();
