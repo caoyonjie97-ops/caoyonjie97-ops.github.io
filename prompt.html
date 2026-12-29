@@ -191,7 +191,7 @@ function resolveSrc(src){
 }
 function mediaHtml(d,big){
  if(!d.media||!d.media.src)return"";
- if(d.media.kind==="video")return '<div class="media"><img data-poster="'+esc(d.media.poster||"")+'" alt="'+esc(d.title)+'">'
+ if(d.media.kind==="video")return '<div class="media" data-video-src="'+esc(d.media.src)+'"><img data-poster="'+esc(d.media.poster||"")+'" alt="'+esc(d.title)+'">'
    +'<span class="vtag">▶ 示例视频</span>'
    +'<button class="play" onclick="playVideo(this,\''+d.id+'\')"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M6 3l16 9-16 9z"/></svg></span></button></div>';
  return '<div class="media"><img data-src="'+esc(d.media.src)+'" alt="'+esc(d.title)+'示例图"></div>';
@@ -199,12 +199,14 @@ function mediaHtml(d,big){
 function hydrateMedia(root){
  root.querySelectorAll("img[data-src]").forEach(function(img){resolveSrc(img.dataset.src).then(function(u){img.src=u}).catch(function(){})});
  root.querySelectorAll("img[data-poster]").forEach(function(img){if(img.dataset.poster)resolveSrc(img.dataset.poster).then(function(u){img.src=u}).catch(function(){})});
+ root.querySelectorAll("[data-video-src]").forEach(function(box){resolveSrc(box.dataset.videoSrc).catch(function(){})});
 }
 function playVideo(btn,id){
  var d=state.items.filter(function(x){return x.id===id})[0];if(!d)return;
  btn.innerHTML="<span style='color:#fff;font-size:13px'>加载中</span>";
  resolveSrc(d.media.src).then(function(u){
-   var box=btn.parentNode;box.innerHTML='<video controls autoplay playsinline src="'+u+'"></video>';
+   var box=btn.parentNode;box.innerHTML='<video controls playsinline src="'+u+'"></video>';
+   var v=box.querySelector("video");if(v)v.play().catch(function(){});
  }).catch(function(){toast("视频加载失败，刷新再试")});
 }
 function allCats(type){var out=(state.cats[type]||[]).slice();
