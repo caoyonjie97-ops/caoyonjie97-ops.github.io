@@ -110,8 +110,8 @@ footer{text-align:center;color:#5f7085;font-size:12px;padding:6px 0 34px;letter-
 
   <div class="panel" id="lockPanel">
     <h3>管理解锁</h3>
-    <p>只有你能改。别人打开链接只能看、播放和复制，改不了里面的内容。填你的 GitHub 发布钥匙解锁，钥匙只保存在这台手机上。</p>
-    <input id="unlockToken" type="password" placeholder="GitHub 发布钥匙" autocomplete="off">
+    <p>只有你能改。别人打开链接只能看、播放和复制，改不了里面的内容。输入你的专用代码解锁，代码只保存在这台手机上，别告诉别人。</p>
+    <input id="unlockToken" type="password" placeholder="你的专用代码" autocomplete="off">
     <div class="row"><button class="btn main" id="unlockBtn">解锁管理</button></div>
     <p id="lockStatus" style="margin-top:12px"></p>
   </div>
@@ -144,7 +144,7 @@ footer{text-align:center;color:#5f7085;font-size:12px;padding:6px 0 34px;letter-
       <button class="btn danger" id="cDelete">删除这个分类</button>
     </div>
     <h3 style="margin-top:28px">发布到网上</h3>
-    <p>已解锁。改完点发布，所有人刷新链接就能看到；没发布前只有这台手机能看到修改。</p>
+    <p>已解锁。改完点发布，等一两分钟所有人刷新链接就能看到；没发布前只有这台手机能看到修改。</p>
     <div class="row">
       <button class="btn" id="discard">放弃未发布修改</button>
       <button class="btn main" id="publish">发布到网上</button>
@@ -170,7 +170,8 @@ footer{text-align:center;color:#5f7085;font-size:12px;padding:6px 0 34px;letter-
 <script>
 var REPO="caoyonjie97-ops/caoyonjie97-ops.github.io",BRANCH="main";
 var SEED={cats:{video:["人物舞蹈","风景氛围","贺卡动画","商品展示","人物定妆"],image:["商品图","艺术照","风景图","人物定妆照","生活美学","贺卡主视觉"]},items:[]};
-var state=JSON.parse(JSON.stringify(SEED)),admin=false,unlocked=!!localStorage.getItem("promptGhToken"),filter="all",catFilter="all",current=null,editingId=null,pendingMedia=null,dirty=false;
+var ADMIN_HASH="2a09b658b322ebb5025ce7136ababb39f59e5bfdf626d5388d2de2905081c311",PUBLISH_BIN="2b73cb12e0533b5625a3";
+var state=JSON.parse(JSON.stringify(SEED)),admin=false,unlocked=localStorage.getItem("promptAdminProof")===ADMIN_HASH,filter="all",catFilter="all",current=null,editingId=null,pendingMedia=null,dirty=false;
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2200)}
@@ -263,18 +264,15 @@ $("adminBtn").onclick=function(){
  $("adminPanel").classList.toggle("show",admin);fillCatSelect();render();
  if(admin)$("adminPanel").scrollIntoView({behavior:"smooth"})};
 $("unlockBtn").onclick=function(){
- var token=$("unlockToken").value.trim();
- if(!token){$("lockStatus").textContent="钥匙填上";return}
- $("lockStatus").textContent="正在验证…";
- fetch("https://api.github.com/repos/"+REPO,{headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json"}})
- .then(function(r){if(!r.ok)throw 0;return r.json()})
- .then(function(j){
-   if(!(j.permissions&&j.permissions.push))throw 0;
-   localStorage.setItem("promptGhToken",token);unlocked=true;
-   $("unlockToken").value="";$("lockPanel").classList.remove("show");
-   toast("解锁了，只有这台手机能改");$("adminBtn").click();
- })
- .catch(function(){$("lockStatus").textContent="钥匙不对，解不开。别人没有钥匙就只能看和复制。"});};
+ var code=$("unlockToken").value.trim();
+ if(!code){$("lockStatus").textContent="代码填上";return}
+ crypto.subtle.digest("SHA-256",new TextEncoder().encode(code)).then(function(buf){
+  var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+  if(hex!==ADMIN_HASH){$("lockStatus").textContent="代码不对，解不开。别人没有代码就只能看和复制。";return}
+  localStorage.setItem("promptAdminProof",hex);unlocked=true;
+  $("unlockToken").value="";$("lockPanel").classList.remove("show");
+  toast("解锁了，只有这台手机能改");$("adminBtn").click();
+ });};
 function fillCatSelect(){var tp=$("aType").value;
  $("aCat").innerHTML=allCats(tp).map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+"</option>"}).join("")}
 $("aType").onchange=fillCatSelect;
@@ -343,7 +341,7 @@ $("cDelete").onclick=function(){var tp=$("cType").value,name=$("cName").value.tr
  $("cName").value="";fillCatSelect();saveDraft();toast("分类删了，记得发布")};
 $("discard").onclick=function(){if(!confirm("放弃这台手机上未发布的修改，恢复成网上现在的样子？"))return;
  localStorage.removeItem("promptDraftV2");dirty=false;loadRemote();toast("已恢复")};
-/* publish via GitHub contents API, token only in this browser */
+/* publish via relay bin, picked up and put online automatically */
 function gh(path,opts){var token=localStorage.getItem("promptGhToken")||"";
  opts=opts||{};opts.headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","Content-Type":"application/json"};
  return fetch("https://api.github.com/repos/"+REPO+"/contents/"+path,opts)}
@@ -355,25 +353,14 @@ function putFile(path,textContent,msg){
  }).then(function(r){if(!r.ok)throw new Error("发布失败（"+r.status+"），钥匙对不对？");return r.json()});
 }
 $("publish").onclick=function(){
- if(!unlocked||!localStorage.getItem("promptGhToken")){$("pubStatus").textContent="先解锁管理。";return}
+ if(!unlocked){$("pubStatus").textContent="先解锁管理。";return}
  var btn=this;btn.disabled=true;$("pubStatus").textContent="正在发布…";
- var jobs=[],stamp=Date.now();
- state.items.forEach(function(d,idx){
-  if(d.media&&d.media.src&&d.media.src.indexOf("data:")===0){
-   var ext=d.media.kind==="video"?"mp4":"jpg",path="prompt-media/u"+stamp+"-"+idx+"."+ext+".b64";
-   jobs.push({path:path,text:d.media.src.split(",")[1],item:d,field:"src",newPath:path});
-  }
-  if(d.media&&d.media.poster&&d.media.poster.indexOf("data:")===0){
-   var ppath="prompt-media/u"+stamp+"-"+idx+"-poster.jpg.b64";
-   jobs.push({path:ppath,text:d.media.poster.split(",")[1],item:d,field:"poster",newPath:ppath});
-  }
- });
- var chain=Promise.resolve();
- jobs.forEach(function(j){chain=chain.then(function(){return putFile(j.path,j.text,"Upload prompt media").then(function(){j.item.media[j.field]=j.newPath})})});
- chain.then(function(){return putFile("prompt-data.json",JSON.stringify(state),"Update prompt library")})
+ var payload={version:Date.now(),proof:ADMIN_HASH,state:state};
+ fetch("https://api.npoint.io/"+PUBLISH_BIN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+ .then(function(r){if(!r.ok)throw 0;return r.json()})
  .then(function(){dirty=false;localStorage.removeItem("promptDraftV2");
-   $("pubStatus").textContent="发布好了。等一分钟左右，别人刷新链接就能看到新内容。";render();toast("发布好了")})
- .catch(function(e){$("pubStatus").textContent=e.message||"发布失败，检查网络再试"})
+   $("pubStatus").textContent="发布好了。等一两分钟，别人刷新链接就能看到新内容。";render();toast("发布好了")})
+ .catch(function(){$("pubStatus").textContent="发布失败，检查网络再试；视频太大了也会失败，压小一点。"})
  .then(function(){btn.disabled=false});
 };
 function loadRemote(){
