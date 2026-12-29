@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曹大王的提示词库</title>
+<meta name="description" content="曹大王的视频提示词与图片提示词">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#101418;color:#eef2f5;min-height:100vh}
+header{padding:44px 20px 22px;text-align:center;background:radial-gradient(600px 260px at 50% -60px,#2b4a67 0%,transparent 70%)}
+header h1{font-size:30px;letter-spacing:1px}
+header p{color:#9fb0bd;margin-top:10px;font-size:14px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+.tools input{flex:1;min-width:180px;padding:12px 14px;border-radius:12px;border:1px solid #2a343d;background:#171d23;color:#eef2f5;font-size:15px;outline:none}
+.tools input:focus{border-color:#4da3ff}
+.tabs{display:flex;gap:8px}
+.tab{padding:12px 18px;border-radius:12px;border:1px solid #2a343d;background:#171d23;color:#c7d2dc;font-size:15px;cursor:pointer}
+.tab.on{background:#4da3ff;border-color:#4da3ff;color:#fff;font-weight:600}
+.count{color:#7e8f9d;font-size:13px;margin-bottom:12px}
+.card{background:#171d23;border:1px solid #242e37;border-radius:16px;padding:18px;margin-bottom:14px}
+.card .tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#22303d;color:#8fc3ff;margin-bottom:10px}
+.card .tag.img{background:#33283d;color:#d3a6ff}
+.card h2{font-size:18px;margin-bottom:8px}
+.card .pre{color:#a9b8c4;font-size:14px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.row{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;padding:11px;border-radius:11px;border:1px solid #2f3b46;background:#1e262f;color:#eef2f5;font-size:14px;cursor:pointer}
+.btn.main{background:#4da3ff;border-color:#4da3ff;color:#fff;font-weight:600}
+.empty{text-align:center;color:#7e8f9d;padding:50px 0}
+.add{margin-top:26px;background:#141a20;border:1px dashed #33414e;border-radius:16px;padding:18px}
+.add h3{font-size:16px;margin-bottom:6px}
+.add p{color:#8fa1af;font-size:13px;line-height:1.6;margin-bottom:12px}
+.add input,.add select,.add textarea{width:100%;padding:11px 12px;border-radius:11px;border:1px solid #2a343d;background:#171d23;color:#eef2f5;font-size:14px;margin-bottom:10px;outline:none;font-family:inherit}
+.add textarea{min-height:110px;resize:vertical;line-height:1.6}
+.mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9;padding:18px;align-items:center;justify-content:center}
+.mask.show{display:flex}
+.sheet{background:#171d23;border:1px solid #2a343d;border-radius:18px;max-width:680px;width:100%;max-height:86vh;overflow:auto;padding:22px}
+.sheet h2{font-size:20px;margin-bottom:12px}
+.sheet .full{white-space:pre-wrap;line-height:1.75;color:#d5dee6;font-size:15px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:#4da3ff;color:#fff;padding:11px 22px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;color:#5f7080;font-size:12px;padding:10px 0 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>曹大王的提示词库</h1>
+  <p>视频提示词 · 图片提示词，点开看全文，一键复制就能用</p>
+</header>
+<div class="wrap">
+  <div class="tools">
+    <input id="q" type="search" placeholder="搜索提示词，比如：舞蹈、禅意、贺卡">
+    <div class="tabs">
+      <button class="tab on" data-f="all">全部</button>
+      <button class="tab" data-f="video">视频</button>
+      <button class="tab" data-f="image">图片</button>
+    </div>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+
+  <div class="add">
+    <h3>添加一条</h3>
+    <p>在这里填好先预览，点「复制这条发给特朗普」，发过去就会更新到这个链接里，链接不变，所有人刷新都能看到新的。</p>
+    <select id="aType"><option value="video">视频提示词</option><option value="image">图片提示词</option></select>
+    <input id="aTitle" placeholder="标题，比如：夜晚落地窗舞蹈">
+    <textarea id="aText" placeholder="提示词全文粘贴到这里"></textarea>
+    <div class="row">
+      <button class="btn" id="aPreview">预览</button>
+      <button class="btn main" id="aCopy">复制这条发给特朗普</button>
+    </div>
+  </div>
+</div>
+<footer>曹大王 · 提示词库</footer>
+
+<div class="mask" id="mask">
+  <div class="sheet">
+    <h2 id="mTitle"></h2>
+    <div class="full" id="mText"></div>
+    <div class="row">
+      <button class="btn" id="mClose">关闭</button>
+      <button class="btn main" id="mCopy">复制提示词</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+var DATA=[
+ {type:"video",title:"手持实拍舞蹈（示例）",text:"竖版9:16，8秒，手持相机实拍感，镜头固定只有轻微手持晃动。人物在夜晚落地窗前跳舞，动作卡点清晰，背景城市灯光虚化。只要背景音乐，无笑声无说话。首帧严格固定不变、不漂移，人物脸和身材全程保持一致，真实实拍，不要AI感。"},
+ {type:"video",title:"列车窗外风景（示例）",text:"竖版9:16，镜头固定在列车车厢内，窗外风景向后流动，玻璃上有手和手机的淡淡倒影，只有倒影没有实体。手持实拍感，轻微晃动和对焦呼吸，真实光影，不要PPT式平滑移动。"},
+ {type:"video",title:"电子贺卡开启动画（示例）",text:"点开信封后元素爆炸式展开，三层环绕旋转，名字和祝福语在环上，中间只留蛋糕。节日元素和音乐整套切换，动画流畅，手机竖屏打开就能看。"},
+ {type:"image",title:"禅意茶语（示例）",text:"3:4竖版，茶壶茶杯做主体占画面大半，寺元素局部放大虚化作衬。留白多，色调温润，不要人不要字。壶大于杯，比例物理真实，不悬空，忌艳俗商业感。"},
+ {type:"image",title:"真人街头感（示例）",text:"3:4竖版，真实皮肤质感，街头实拍光线，人物有生命感，像真人随手拍的照片，不要影棚精修，不要一眼AI。构图自然，背景干净。"},
+ {type:"image",title:"节日贺卡主视觉（示例）",text:"竖版节日贺卡主视觉，中心元素突出，周围小元素环绕，配色喜庆不俗气，留出放名字和祝福语的位置，手机上打开清楚好看。"}
+];
+var filter="all",current=null;
+var list=document.getElementById("list"),count=document.getElementById("count"),q=document.getElementById("q");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1600)}
+function copyText(s,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast(msg||"已复制")},function(){fallback(s,msg)})}
+  else fallback(s,msg);
+}
+function fallback(s,msg){var ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg||"已复制")}catch(e){toast("复制失败，长按文字手动复制")}document.body.removeChild(ta)}
+function render(){
+  var kw=q.value.trim();
+  var items=DATA.filter(function(d){return (filter==="all"||d.type===filter)&&(!kw||(d.title+d.text).indexOf(kw)>-1)});
+  count.textContent="共 "+items.length+" 条";
+  if(!items.length){list.innerHTML='<div class="empty">没找到，换个词搜搜</div>';return}
+  list.innerHTML=items.map(function(d){
+    var i=DATA.indexOf(d);
+    return '<div class="card"><span class="tag'+(d.type==="image"?" img":"")+'">'+(d.type==="video"?"视频提示词":"图片提示词")+'</span>'
+      +'<h2>'+esc(d.title)+'</h2><div class="pre">'+esc(d.text)+'</div>'
+      +'<div class="row"><button class="btn" onclick="openItem('+i+')">查看全文</button>'
+      +'<button class="btn main" onclick="copyText(DATA['+i+'].text)">复制提示词</button></div></div>';
+  }).join("");
+}
+function openItem(i){
+  current=DATA[i];
+  document.getElementById("mTitle").textContent=current.title;
+  document.getElementById("mText").textContent=current.text;
+  document.getElementById("mask").classList.add("show");
+}
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on")});
+  b.classList.add("on");filter=b.dataset.f;render();
+}});
+q.oninput=render;
+document.getElementById("mClose").onclick=function(){document.getElementById("mask").classList.remove("show")};
+document.getElementById("mask").onclick=function(e){if(e.target===this)this.classList.remove("show")};
+document.getElementById("mCopy").onclick=function(){if(current)copyText(current.text)};
+document.getElementById("aPreview").onclick=function(){
+  var t=document.getElementById("aTitle").value.trim(),x=document.getElementById("aText").value.trim();
+  if(!t||!x){toast("标题和全文都填上");return}
+  DATA.unshift({type:document.getElementById("aType").value,title:t,text:x});
+  filter="all";q.value="";
+  document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.dataset.f==="all")});
+  render();window.scrollTo({top:0,behavior:"smooth"});toast("已预览，复制发给特朗普就正式上链接");
+};
+document.getElementById("aCopy").onclick=function(){
+  var t=document.getElementById("aTitle").value.trim(),x=document.getElementById("aText").value.trim();
+  if(!t||!x){toast("标题和全文都填上");return}
+  var kind=document.getElementById("aType").value==="video"?"视频提示词":"图片提示词";
+  copyText("往个人网页里添加一条\n类型："+kind+"\n标题："+t+"\n提示词：\n"+x,"已复制，发给特朗普就行");
+};
+render();
+</script>
+</body>
+</html>
