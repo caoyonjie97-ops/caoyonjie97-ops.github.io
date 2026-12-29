@@ -90,6 +90,8 @@ h1 .grad{background:linear-gradient(92deg,#c4b5fd,#f472b6 48%,#fbbf24);-webkit-b
   font-family:Georgia,serif;font-weight:700;font-size:14px;color:#ddd6fe;
   border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
 .opt:hover{border-color:rgba(236,72,153,.65);background:rgba(236,72,153,.1);transform:translateX(3px)}
+.opt:focus{outline:none}
+@media(hover:none){.opt:hover{border-color:var(--line);background:rgba(255,255,255,.045);transform:none}.opt.pick:hover{border-color:var(--pink)}}
 .opt:active{transform:scale(.985)}
 .opt.pick{border-color:var(--pink);background:linear-gradient(92deg,rgba(124,58,237,.4),rgba(219,39,119,.35));
   box-shadow:0 8px 26px rgba(219,39,119,.35)}
@@ -310,7 +312,7 @@ function renderQ(){
     const b=document.createElement("button");b.className="opt"+(answers[idx]===i?" pick":"");
     b.innerHTML='<span class="key">'+"ABCD"[i]+'</span><span></span>';
     b.lastChild.textContent=label;
-    b.onclick=()=>{if(lock)return;lock=true;answers[idx]=i;
+    b.onclick=()=>{if(lock)return;lock=true;b.blur();answers[idx]=i;
       box.querySelectorAll(".opt").forEach(x=>x.classList.remove("pick"));b.classList.add("pick");
       $("q-bar").style.width=((idx+1)/Q.length*100)+"%";
       setTimeout(()=>{lock=false;idx<Q.length-1?(idx++,renderQ()):analyze()},280)};
@@ -330,7 +332,9 @@ function renderResult(){
   answers.forEach((a,i)=>{const s=Q[i][1][a][1];score.A+=s[0];score.B+=s[1];score.O+=s[2]});
   const order=Object.keys(score).sort((x,y)=>score[y]-score[x]);
   const main=order[0],second=order[1],total=score.A+score.B+score.O;
-  const pct={};["A","B","O"].forEach(k=>pct[k]=Math.round(score[k]/total*100));
+  const pct={};let assigned=0;
+  ["A","B","O"].forEach(k=>{pct[k]=Math.floor(score[k]/total*100);assigned+=pct[k]});
+  order.slice(0,100-assigned).forEach(k=>pct[k]++);
   const r=RESULT[main];
   final={main,second,pct,title:r.titles[second],scent:r.scents[second]};
   $("r-glyph").textContent=r.glyph;
