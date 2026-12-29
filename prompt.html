@@ -183,7 +183,7 @@ function mimeOf(path){if(/\.mp4/.test(path))return"video/mp4";if(/\.webm/.test(p
 function resolveSrc(src){
  if(!src||src.indexOf("data:")===0||/^https?:/.test(src)||src.indexOf("blob:")===0)return Promise.resolve(src);
  if(blobCache[src])return blobCache[src];
- blobCache[src]=fetch(src).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(b64){
+ blobCache[src]=fetch(src.indexOf("prompt-media/")===0?"https://promptlib-1587778124.cos.ap-hongkong.myqcloud.com/"+src:src).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(b64){
    return "data:"+mimeOf(src)+";base64,"+b64.trim();
  }).catch(function(){delete blobCache[src];throw 0});
  return blobCache[src];
@@ -365,7 +365,7 @@ $("publish").onclick=function(){
  .then(function(){btn.disabled=false});
 };
 function loadRemote(){
- fetch("prompt-data.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()})
+ fetch("https://promptlib-1587778124.cos.ap-hongkong.myqcloud.com/prompt-data.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()})
  .then(function(d){if(!dirty){state=d}render()})
  .catch(function(){render()});
 }
