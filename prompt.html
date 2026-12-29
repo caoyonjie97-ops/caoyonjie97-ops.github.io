@@ -183,11 +183,9 @@ function mimeOf(path){if(/\.mp4/.test(path))return"video/mp4";if(/\.webm/.test(p
 function resolveSrc(src){
  if(!src||src.indexOf("data:")===0||/^https?:/.test(src)||src.indexOf("blob:")===0)return Promise.resolve(src);
  if(blobCache[src])return blobCache[src];
- blobCache[src]=fetch(src+"?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(b64){
-   var bin=atob(b64.trim()),bytes=new Uint8Array(bin.length);
-   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-   return URL.createObjectURL(new Blob([bytes],{type:mimeOf(src)}));
- });
+ blobCache[src]=fetch(src).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(b64){
+   return "data:"+mimeOf(src)+";base64,"+b64.trim();
+ }).catch(function(){delete blobCache[src];throw 0});
  return blobCache[src];
 }
 function mediaHtml(d,big){
@@ -198,7 +196,10 @@ function mediaHtml(d,big){
  return '<div class="media"><img data-src="'+esc(d.media.src)+'" alt="'+esc(d.title)+'示例图"></div>';
 }
 function hydrateMedia(root){
- root.querySelectorAll("img[data-src]").forEach(function(img){resolveSrc(img.dataset.src).then(function(u){img.src=u}).catch(function(){})});
+ var imgs=root.querySelectorAll("img[data-src]");
+ function load(img){if(img.dataset.done)return;img.dataset.done=1;resolveSrc(img.dataset.src).then(function(u){img.src=u}).catch(function(){img.dataset.done="";setTimeout(function(){load(img)},3000)})}
+ if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load(e.target);io.unobserve(e.target)}})},{rootMargin:"600px"});imgs.forEach(function(img){io.observe(img)})}
+ else imgs.forEach(load);
  root.querySelectorAll("img[data-poster]").forEach(function(img){if(img.dataset.poster)resolveSrc(img.dataset.poster).then(function(u){img.src=u}).catch(function(){})});
  root.querySelectorAll("[data-video-src]").forEach(function(box){resolveSrc(box.dataset.videoSrc).catch(function(){})});
 }
