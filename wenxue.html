@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>文学人格鉴定 · 你像哪位作家</title>
+<meta name="description" content="25道题，测出你的文学人格：李白、苏轼、鲁迅、张爱玲……你像哪位作家？">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#08120e;--ink:#f2ead8;--muted:#a8b8a4;--line:rgba(212,175,55,.28);
+  --gold:#d4af37;--gold2:#e8c872;--jade:#3f7d5c;--card:rgba(255,250,235,.05);
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+}
+html,body{min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);overflow-x:hidden}
+.study{position:fixed;inset:0;z-index:0;overflow:hidden;background:
+  radial-gradient(820px 560px at 82% -8%,rgba(212,175,55,.20),transparent 60%),
+  radial-gradient(760px 620px at -12% 34%,rgba(63,125,92,.34),transparent 62%),
+  radial-gradient(700px 700px at 50% 118%,rgba(28,68,50,.55),transparent 64%),
+  linear-gradient(180deg,#0b1a13,#08120e 55%,#0a1710)}
+.study::after{content:"";position:absolute;inset:0;opacity:.14;
+  background-image:radial-gradient(rgba(232,200,114,.8) 1px,transparent 1.4px);
+  background-size:96px 96px;animation:drift 30s linear infinite}
+@keyframes drift{to{background-position:96px 192px}}
+.glow{position:absolute;border-radius:50%;filter:blur(54px);opacity:.5;animation:float 12s ease-in-out infinite alternate}
+.glow.a{width:270px;height:270px;background:#8a6d1f;top:-70px;right:-50px}
+.glow.b{width:230px;height:230px;background:#1e4d36;bottom:4%;left:-80px;animation-delay:-5s}
+@keyframes float{from{transform:translateY(-14px) scale(1)}to{transform:translateY(24px) scale(1.07)}}
+.vtext{position:absolute;writing-mode:vertical-rl;font-family:var(--serif);letter-spacing:.55em;
+  color:rgba(232,200,114,.16);font-size:21px;user-select:none;white-space:nowrap}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:26px 18px 44px;min-height:100dvh;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.32em;color:var(--muted)}
+.topbar b{color:var(--gold2);letter-spacing:.2em;font-family:var(--serif);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:12px;color:#efe3c2;background:rgba(255,250,235,.05);backdrop-filter:blur(8px)}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex;animation:in .45s cubic-bezier(.2,.9,.25,1)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cover{justify-content:center;text-align:center;padding:30px 0 10px}
+.kicker{font-size:12px;letter-spacing:.5em;color:var(--gold2);margin-bottom:16px}
+h1{font-family:var(--serif);font-size:clamp(38px,10.5vw,56px);line-height:1.16;font-weight:900;letter-spacing:.04em}
+h1 .grad{background:linear-gradient(92deg,#f5e3ae,#d4af37 52%,#9a7b24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:18px auto 0;color:var(--muted);font-size:15px;line-height:1.8;max-width:430px}
+.authors{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:28px 0 6px}
+.authors>div{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 4px 11px;backdrop-filter:blur(10px)}
+.authors .n{font-family:var(--serif);font-size:17px;font-weight:900;color:var(--gold2);letter-spacing:.02em;white-space:nowrap}
+.authors .d{margin-top:5px;font-size:11px;color:var(--muted);letter-spacing:.06em}
+.namebox{margin:20px auto 0;width:100%;max-width:400px;text-align:left}
+.namebox label{font-size:12px;color:var(--muted);letter-spacing:.14em}
+.namebox input{margin-top:8px;width:100%;padding:15px 16px;border-radius:16px;border:1px solid var(--line);
+  background:rgba(255,250,235,.06);color:#fff;font-size:16px;outline:none;backdrop-filter:blur(8px)}
+.namebox input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.22)}
+.namebox input::placeholder{color:#77856f}
+.cta{margin:24px auto 0;width:100%;max-width:400px;border:0;cursor:pointer;color:#221a05;
+  font-size:17px;font-weight:900;letter-spacing:.26em;padding:18px;border-radius:999px;
+  background:linear-gradient(92deg,#a8842a,#e8c872 52%,#c9a13b);background-size:160% 100%;
+  box-shadow:0 14px 38px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform .15s,background-position .4s}
+.cta:hover{background-position:90% 0}.cta:active{transform:scale(.97)}
+.meta{margin-top:16px;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.fine{margin-top:auto;padding-top:28px;font-size:11px;color:#66755f;text-align:center;line-height:1.7}
+.progress{margin:26px 0 8px}
+.progress .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);letter-spacing:.14em}
+.progress .row b{color:#fff;font-size:14px}
+.bar{margin-top:10px;height:8px;border-radius:99px;background:rgba(255,250,235,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--jade),var(--gold));transition:width .45s cubic-bezier(.2,.9,.25,1);
+  box-shadow:0 0 16px rgba(212,175,55,.65)}
+.qcard{margin-top:22px;border:1px solid var(--line);border-radius:26px;padding:28px 22px 22px;
+  background:linear-gradient(160deg,rgba(255,250,235,.09),rgba(255,250,235,.03));backdrop-filter:blur(14px);
+  box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.qno{font-family:var(--serif);font-size:13px;letter-spacing:.3em;color:var(--gold2)}
+.qtext{margin-top:12px;font-size:22px;font-weight:800;line-height:1.5;min-height:66px}
+.opts{margin-top:22px;display:grid;gap:11px}
+.opt{display:flex;align-items:center;gap:13px;text-align:left;cursor:pointer;width:100%;
+  padding:16px 15px;border-radius:17px;border:1px solid rgba(212,175,55,.22);color:var(--ink);
+  background:rgba(255,250,235,.045);font-size:15.5px;line-height:1.5;transition:.18s}
+.opt .key{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:900;font-size:14px;color:var(--gold2);
+  border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.08)}
+.opt:hover{border-color:rgba(212,175,55,.7);background:rgba(212,175,55,.1);transform:translateX(3px)}
+.opt:focus{outline:none}
+@media(hover:none){.opt:hover{border-color:rgba(212,175,55,.22);background:rgba(255,250,235,.045);transform:none}.opt.pick:hover{border-color:var(--gold)}}
+.opt:active{transform:scale(.985)}
+.opt.pick{border-color:var(--gold);background:linear-gradient(92deg,rgba(63,125,92,.45),rgba(212,175,55,.32));
+  box-shadow:0 8px 26px rgba(212,175,55,.3)}
+.qfoot{margin-top:18px;display:flex;justify-content:space-between;align-items:center}
+.back{border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:8px 4px}
+.back:disabled{opacity:.3}
+.hint{font-size:12px;color:#77856f}
+.analyzing{justify-content:center;align-items:center;text-align:center}
+.ring{width:150px;height:150px;border-radius:50%;position:relative;display:grid;place-items:center;
+  background:conic-gradient(from 0deg,var(--jade),var(--gold),#f5e3ae,var(--gold),var(--jade));
+  animation:spin 1.5s linear infinite;box-shadow:0 0 60px rgba(212,175,55,.45)}
+.ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#0b1a13}
+.ring span{position:relative;font-family:var(--serif);font-size:46px;font-weight:900;color:var(--gold2);animation:spinr 1.5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}
+.analyzing h2{margin-top:30px;font-size:22px;letter-spacing:.14em;font-family:var(--serif)}
+.analyzing p{margin-top:12px;color:var(--muted);font-size:14px;min-height:22px}
+.result{padding-top:24px}
+.rcard{position:relative;overflow:hidden;border-radius:30px;padding:34px 24px 26px;text-align:center;
+  border:1px solid rgba(212,175,55,.45);
+  background:linear-gradient(165deg,rgba(63,125,92,.38),rgba(20,44,32,.55) 52%,rgba(138,109,31,.3));
+  backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.rcard::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 78%,rgba(245,227,174,.14) 86%,transparent 94%);
+  animation:spin 8s linear infinite}
+.rcard>*{position:relative}
+.rv{position:absolute;top:22px;writing-mode:vertical-rl;font-family:var(--serif);letter-spacing:.5em;
+  font-size:15px;color:rgba(232,200,114,.5)}
+.rv.l{left:16px}.rv.r{right:16px}
+.rkicker{font-size:11px;letter-spacing:.44em;color:#efe3c2;opacity:.9}
+.rname-big{font-family:var(--serif);font-size:clamp(58px,16vw,84px);font-weight:900;line-height:1.15;margin-top:10px;letter-spacing:.1em;
+  background:linear-gradient(180deg,#fff8e1,#e8c872 58%,#b08d2e);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 28px rgba(212,175,55,.4))}
+.rtrait{font-size:15px;letter-spacing:.4em;color:#d8e4cf;margin-top:2px}
+.rtitle{margin-top:12px;font-size:17px;color:var(--gold2);letter-spacing:.22em;font-weight:800}
+.rname{margin-top:12px;font-size:13px;color:#efe3c2;opacity:.92}
+.rdesc{margin:18px auto 0;max-width:440px;font-size:15px;line-height:1.9;color:#f4eedd;text-align:left}
+.meters{margin-top:26px;display:grid;gap:13px;text-align:left}
+.meters .cap{font-size:12px;letter-spacing:.3em;color:var(--gold2)}
+.meter .row{display:flex;justify-content:space-between;font-size:13.5px;letter-spacing:.1em}
+.meter .row b{font-family:var(--serif)}
+.meter .track{margin-top:6px;height:10px;border-radius:99px;background:rgba(0,0,0,.38);overflow:hidden}
+.meter .fill{height:100%;width:0;border-radius:99px;transition:width 1.1s cubic-bezier(.2,.9,.25,1)}
+.fill.f0{background:linear-gradient(90deg,#a8842a,#e8c872)}
+.fill.f1{background:linear-gradient(90deg,#2e6b4c,#5da87f)}
+.fill.f2{background:linear-gradient(90deg,#7a6a3a,#c2b280)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.panel{border:1px solid rgba(212,175,55,.24);border-radius:20px;padding:17px 16px;background:var(--card);backdrop-filter:blur(10px)}
+.panel.wide{grid-column:1/-1}
+.panel h3{font-size:12px;letter-spacing:.28em;color:var(--gold2);margin-bottom:10px}
+.panel p,.panel li{font-size:14px;line-height:1.8;color:#ece5d2}
+.panel ul{list-style:none}.panel li::before{content:"◆ ";color:var(--gold);font-size:10px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{border:1px solid rgba(212,175,55,.35);border-radius:999px;padding:6px 12px;font-size:13px;background:rgba(212,175,55,.07)}
+.actions{margin-top:20px;display:grid;gap:11px}
+.btn{border:0;cursor:pointer;border-radius:999px;padding:16px;font-size:15.5px;font-weight:900;letter-spacing:.16em;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.main{color:#221a05;background:linear-gradient(92deg,#a8842a,#e8c872 52%,#c9a13b);box-shadow:0 14px 36px rgba(212,175,55,.35)}
+.btn.ghost{color:var(--ink);background:rgba(255,250,235,.06);border:1px solid rgba(212,175,55,.28)}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:9;opacity:0;pointer-events:none;
+  background:rgba(14,28,20,.95);border:1px solid rgba(212,175,55,.4);color:#fff;border-radius:999px;
+  padding:12px 20px;font-size:14px;transition:.3s;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:380px){.qtext{font-size:20px}.grid{grid-template-columns:1fr}.authors .n{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="study">
+  <div class="glow a"></div><div class="glow b"></div>
+  <div class="vtext" style="top:9%;left:14px">文学人格鉴定</div>
+  <div class="vtext" style="top:44%;right:14px">你像哪位作家</div>
+  <div class="vtext" style="bottom:6%;left:14px">二十五题见文风</div>
+</div>
+
+<div class="wrap">
+  <div class="topbar"><span><b>文学人格</b> 鉴定</span><span class="badge"><i></i>趣味测试</span></div>
+
+  <!-- 封面 -->
+  <section class="screen cover on" id="s-cover">
+    <div class="kicker">25 题 · 约 3 分钟</div>
+    <h1>你的文学人格<br><span class="grad">像哪位作家？</span></h1>
+    <p class="sub">是仗剑天涯的浪漫，还是看透繁华的细腻？凭直觉选，别想太久——你的文风，藏在日常的选择里。</p>
+    <div class="authors" id="cover-authors"></div>
+    <div class="namebox">
+      <label for="nickname">你的昵称（选填，会出现在结果卡上）</label>
+      <input id="nickname" maxlength="12" placeholder="比如：小满" autocomplete="off">
+    </div>
+    <button class="cta" id="btn-start">开始鉴定</button>
+    <div class="meta">可重复测试 · 结果可保存分享</div>
+    <div class="fine">本测试为趣味娱乐，不构成任何医学或心理诊断。<br>选你真实会做的，而不是你希望自己做的。</div>
+  </section>
+
+  <!-- 答题 -->
+  <section class="screen" id="s-quiz">
+    <div class="progress">
+      <div class="row"><span>鉴定进度</span><span><b id="q-cur">1</b> / 25</span></div>
+      <div class="bar"><i id="q-bar"></i></div>
+    </div>
+    <div class="qcard">
+      <div class="qno" id="q-no">第 一 题</div>
+      <div class="qtext" id="q-text"></div>
+      <div class="opts" id="q-opts"></div>
+    </div>
+    <div class="qfoot">
+      <button class="back" id="btn-back">← 上一题</button>
+      <span class="hint">凭第一直觉选</span>
+    </div>
+  </section>
+
+  <!-- 分析 -->
+  <section class="screen analyzing" id="s-loading">
+    <div class="ring"><span>文</span></div>
+    <h2>正在翻你的文风</h2>
+    <p id="load-tip">研墨铺纸…</p>
+  </section>
+
+  <!-- 结果 -->
+  <section class="screen result" id="s-result">
+    <div class="rcard">
+      <div class="rv l">文学人格</div><div class="rv r">鉴定结果</div>
+      <div class="rkicker">你最像的作家是</div>
+      <div class="rname-big" id="r-author">李白</div>
+      <div class="rtrait" id="r-trait"></div>
+      <div class="rtitle" id="r-title"></div>
+      <div class="rname" id="r-name"></div>
+      <p class="rdesc" id="r-desc"></p>
+      <div class="meters" id="r-meters"></div>
+    </div>
+    <div class="grid">
+      <div class="panel wide"><h3>关键词</h3><div class="tags" id="r-tags"></div></div>
+      <div class="panel"><h3>推荐书单</h3><ul id="r-books"></ul></div>
+      <div class="panel"><h3>合拍作家型</h3><p id="r-match"></p></div>
+    </div>
+    <div class="actions">
+      <button class="btn main" id="btn-save">保存结果卡</button>
+      <button class="btn ghost" id="btn-copy">复制分享文案</button>
+      <button class="btn ghost" id="btn-again">再测一次</button>
+    </div>
+    <div class="fine">趣味娱乐测试，结果仅供一笑。截图发出去，看看朋友像哪位作家。</div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* 8种作家型：li李白 su苏轼 lu鲁迅 zhang张爱玲 shen沈从文 wang汪曾祺 hai海明威 chuan川端康成
+   每选项 s:{类型:权重}，主型3分、副型1分，题库分布均衡 */
+const Q=[
+["周末空出来一整天，你最想怎么过？",[["背包出门，走到哪算哪",{li:3,shen:1}],["找家小馆子，慢慢吃顿好的",{wang:3,su:1}],["窝在家里看老电影、翻旧照片",{zhang:3,chuan:1}],["去河边乡下走走，看水看人",{shen:3,wang:1}]]],
+["朋友失恋哭着来找你，你怎么安慰？",[["走，陪你喝一杯，明天又是新的一天",{su:3,li:1}],["把事情掰开揉碎，指出问题在哪",{lu:3,hai:1}],["不说话，陪他坐着，看雨落下来",{chuan:3,shen:1}],["给他做碗热汤面，吃饱了再说",{shen:3,wang:1}]]],
+["你发朋友圈、写东西的风格是？",[["短句，一句顶一句，不解释",{hai:3,lu:1}],["辞藻讲究，情绪拉满",{zhang:3,li:1}],["记录日常小事，烟火气十足",{wang:3,shen:1}],["留白很多，话只说一半",{chuan:3,zhang:1}]]],
+["人生遇到大坎，你的态度是？",[["怕什么，闯过去就是新天地",{li:3,hai:1}],["淋着雨也照样走，心宽路就宽",{su:3,li:1}],["直面它，把最难看的真相说出来",{lu:3,hai:1}],["日子照常过，坎也是生活的一部分",{wang:3,su:1}]]],
+["你最喜欢的季节画面是？",[["大雪纷飞，独自站在江边",{chuan:3,li:1}],["春江水暖，桃花盛开",{su:3,shen:1}],["夏夜老街，灯火和人声",{shen:3,wang:1}],["秋风落叶，清醒又萧瑟",{lu:3,chuan:1}]]],
+["选一处你想住的地方：",[["海岛灯塔，听涛看日出",{hai:3,li:1}],["江南水乡，临河而居",{shen:3,wang:1}],["老洋房，楼梯吱呀作响",{zhang:3,chuan:1}],["海边小镇，每天出海钓鱼",{hai:3,li:1}]]],
+["你对爱情的看法更接近？",[["爱就轰轰烈烈，不留遗憾",{li:3,zhang:1}],["细水长流，陪伴最长情",{shen:3,wang:1}],["爱情里也有算计和苍凉",{zhang:3,lu:1}],["爱是行动，不是说说而已",{hai:3,su:1}]]],
+["读一本书，你最看重什么？",[["文字美不美，读着像一幅画",{chuan:3,zhang:1}],["思想锋不锋利，能不能刺醒我",{lu:3,hai:1}],["有没有生活气息，像邻居讲故事",{wang:3,shen:1}],["气势够不够，读完热血沸腾",{li:3,su:1}]]],
+["朋友聚会，你通常是哪一个？",[["负责把气氛炒热，笑声最大",{su:3,li:1}],["张罗吃喝，照顾到每一个人",{wang:3,su:1}],["安静听着，偶尔一句点睛",{lu:3,chuan:1}],["观察每个人的小动作、小表情",{shen:3,zhang:1}]]],
+["你怎么看待故乡？",[["故乡是回不去的月光",{chuan:3,li:1}],["故乡的人和水，都还活在心里",{shen:3,wang:1}],["故乡有温情，也有要批判的旧习",{lu:3,shen:1}],["心安的地方就是家，在哪都能过好",{su:3,wang:1}]]],
+["面对不公平的事，你会？",[["当场拍案而起",{hai:3,li:1}],["写下来，冷冷地揭穿它",{lu:3,zhang:1}],["先忍住，用幽默化解",{su:3,wang:1}],["沉默，但心里记得清清楚楚",{chuan:3,lu:1}]]],
+["你理想的晚年是？",[["游山玩水，诗酒趁年华",{su:3,li:1}],["种菜养花，做一桌好菜",{wang:3,shen:1}],["守着老房子和旧物，慢慢回忆",{zhang:3,chuan:1}],["还在海上，跟大鱼较劲",{hai:3,li:1}]]],
+["选一句最戳你的话：",[["人生在世，及时行乐",{li:3,su:1}],["硬骨头，宁折不弯",{hai:3,lu:1}],["繁华落尽，方见真章",{zhang:3,chuan:1}],["平平淡淡，才是真滋味",{wang:3,su:1}]]],
+["你记录生活的方式是？",[["拍下好吃好玩的，配段俏皮话",{su:3,wang:1}],["拍食物和市井日常",{wang:3,shen:1}],["拍光影、旧物、空无一人的街",{chuan:3,zhang:1}],["记录要简洁，一句是一句",{hai:3,lu:1}]]],
+["旅行时你最在意什么？",[["有没有壮阔风景，能登高望远",{li:3,hai:1}],["当地小吃和市集",{su:3,wang:1}],["古镇老街的人情味",{shen:3,wang:1}],["美术馆、旧书店、老建筑",{chuan:3,zhang:1}]]],
+["你生气的时候通常？",[["来得快去得快，吼完就忘",{hai:3,li:1}],["冷笑一声，话里带刺",{lu:3,zhang:1}],["不说话，自己慢慢消化",{chuan:3,shen:1}],["吃点好的，气就消了一半",{wang:3,su:1}]]],
+["选一个职业幻想：",[["仗剑走天涯的侠客",{li:3,hai:1}],["报馆主笔，针砭时弊",{lu:3,su:1}],["茶馆老板，听遍人间故事",{wang:3,shen:1}],["旧书店店主，守着时光",{zhang:3,chuan:1}]]],
+["你对金钱的态度是？",[["钱嘛，花在开心处最值",{su:3,li:1}],["够用就行，多了是负担",{wang:3,shen:1}],["钱能给人安全感和体面",{zhang:3,lu:1}],["钱是自由的工具，要自己挣",{hai:3,su:1}]]],
+["深夜睡不着，你会想什么？",[["人生苦短，还有好多地方没去",{li:3,su:1}],["白天那句话，其实另有深意",{lu:3,zhang:1}],["窗外落雪的声音，万物安静",{chuan:3,shen:1}],["明天的早餐吃什么",{wang:3,su:1}]]],
+["你最欣赏什么样的人？",[["洒脱不羁，有真性情",{li:3,su:1}],["清醒独立，敢说真话",{lu:3,hai:1}],["温柔敦厚，与世无争",{shen:3,wang:1}],["精致讲究，有自己的审美",{zhang:3,chuan:1}]]],
+["读到悲伤的故事，你的反应是？",[["掩卷长叹，为命运不平",{li:3,zhang:1}],["冷静分析悲剧的根源",{lu:3,hai:1}],["心里泛起淡淡的哀伤，很美",{chuan:3,zhang:1}],["想起身边普通人的日子",{shen:3,wang:1}]]],
+["你的书桌上最可能放着？",[["酒壶和地图",{hai:3,li:1}],["茶具和菜谱",{wang:3,su:1}],["钢笔和一摞报纸",{lu:3,hai:1}],["干花和旧照片",{zhang:3,chuan:1}]]],
+["如果能去一个时代住一阵子，你选？",[["盛唐长安，街头纵酒高歌",{li:3,su:1}],["民国上海，霓虹与旗袍",{zhang:3,lu:1}],["湘西小镇，渡船与吊脚楼",{shen:3,wang:1}],["京都雪夜，温泉与古寺",{chuan:3,zhang:1}]]],
+["你处理矛盾的方式是？",[["摊开说，痛痛快快",{hai:3,li:1}],["用玩笑把台阶递过去",{su:3,wang:1}],["退一步，海阔天空",{shen:3,su:1}],["表面平静，心里自有判断",{zhang:3,lu:1}]]],
+["最后一题，凭直觉选一个画面：",[["大鹏展翅，扶摇直上",{li:3,hai:1}],["一叶扁舟，江海寄余生",{su:3,shen:1}],["雪夜列车，穿过长长的隧道",{chuan:3,zhang:1}],["老街黄昏，炊烟和叫卖声",{shen:3,wang:1}]]]
+];
+const RESULT={
+ li:{name:"李白",trait:"浪 漫 豪 放",title:"仗剑天涯型",
+   desc:"你骨子里住着一个浪漫主义者。情绪来得热烈，快乐要大声，难过也不藏着。规矩和条条框框困不住你，你向往的是山川湖海、说走就走。朋友眼里你洒脱得像一阵风，只有你自己知道，这份潇洒背后，是对生活不肯将就的认真。",
+   tags:["洒脱不羁","浪漫主义","说走就走","热烈真诚","不爱被管"],
+   books:["《李太白全集》","《将进酒》","《蜀道难》"],
+   match:"和苏轼型最投缘：一个仗剑天涯，一个笑对风雨，凑在一起就是诗酒人生。"},
+ su:{name:"苏轼",trait:"豁 达 通 透",title:"一蓑烟雨型",
+   desc:"你最大的本事，是把日子过宽。遇到糟心事，你难过一会儿就能笑出来，还能顺手给自己找点乐子。吃得好、想得开、朋友多，你的豁达不是没心没肺，是看透了还热爱生活。这种心态，千金不换。",
+   tags:["豁达乐观","热爱生活","幽默感强","随遇而安","朋友遍天下"],
+   books:["《东坡乐府》","《赤壁赋》","《东坡志林》"],
+   match:"和李白型一拍即合，和汪曾祺型凑一桌吃饭，能聊到天亮。"},
+ lu:{name:"鲁迅",trait:"犀 利 清 醒",title:"人间清醒型",
+   desc:"你有一双看透表象的眼睛。别人被热闹哄住的时候，你已经在想背后的逻辑；别人说场面话，你偏要说真话。你的犀利不是刻薄，是清醒——你见不得糊弄，也见不得欺负老实人。嘴上不饶人，心里比谁都热。",
+   tags:["清醒独立","敢说真话","逻辑锋利","外冷内热","不随大流"],
+   books:["《呐喊》","《彷徨》","《朝花夕拾》"],
+   match:"和海明威型最对味：两个都不说废话的人，惺惺相惜。"},
+ zhang:{name:"张爱玲",trait:"细 腻 苍 凉",title:"繁华看透型",
+   desc:"你的感知细腻得惊人：一个眼神、一句没说完的话，你都能品出三层意思。你爱繁华，也看得透繁华背后的苍凉。审美讲究，情感敏锐，你的温柔里带着清醒的距离感——靠近你的人，都会被你的故事感吸引。",
+   tags:["细腻敏锐","审美在线","故事感强","清醒通透","自带氛围"],
+   books:["《倾城之恋》","《金锁记》","《半生缘》"],
+   match:"和川端康成型最合拍：一个写人间苍凉，一个写物哀之美，频率相同。"},
+ shen:{name:"沈从文",trait:"温 润 田 园",title:"边城月光型",
+   desc:"你身上有一种难得的温润。不争不抢，待人宽厚，看山看水看人，都带着善意。你相信平凡日子里有真情，慢下来才能看见美。和你相处像在河边吹风——舒服、安心、不设防。",
+   tags:["温柔敦厚","与世无争","热爱自然","真诚纯粹","慢生活"],
+   books:["《边城》","《湘行散记》","《从文自传》"],
+   match:"和汪曾祺型是天生一对：一个守着边城，一个守着烟火人间。"},
+ wang:{name:"汪曾祺",trait:"生 活 情 趣",title:"人间烟火型",
+   desc:"你是把日子过出滋味的人。一顿好饭、一杯清茶、菜市场的人声鼎沸，在你眼里都是享受。你不拧巴、不内耗，天大的事吃饱了再说。朋友都爱跟你待着，因为跟你在一起，生活好像自动变好了。",
+   tags:["热爱美食","人间烟火","不内耗","知足常乐","生活家"],
+   books:["《受戒》","《人间草木》","《大淖记事》"],
+   match:"和沈从文型、苏轼型最合拍，都是懂生活、会享受的人。"},
+ hai:{name:"海明威",trait:"硬 朗 简 洁",title:"硬汉柔情型",
+   desc:"你说话做事都不绕弯子。认准的事就去做，遇到困难先扛下来再说。你的坚强不是装出来的，是真能打。但熟悉你的人知道，你的硬朗底下藏着柔软——你只是习惯把感情放进行动里，而不是挂在嘴边。",
+   tags:["行动派","坚韧硬朗","言简意赅","靠得住","外刚内柔"],
+   books:["《老人与海》","《太阳照常升起》","《永别了，武器》"],
+   match:"和鲁迅型最对味：清醒、硬气、不废话，彼此欣赏。"},
+ chuan:{name:"川端康成",trait:"物 哀 幽 玄",title:"雪国静美型",
+   desc:"你对美的感知近乎天赋：落雪、晚霞、旧物上的光影，都能让你心里一动。你安静、细腻，情绪像水一样缓缓流动。你不爱喧闹，独处时最自在。你的世界里，淡淡的哀伤也是一种美。",
+   tags:["安静细腻","审美高级","感知力强","独处充电","自带静气"],
+   books:["《雪国》","《千羽鹤》","《古都》"],
+   match:"和张爱玲型频率最合：都懂那种繁华与苍凉交织的美。"}
+};
+const ORDER=["li","su","lu","zhang","shen","wang","hai","chuan"];
+const NUM=["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","二十一","二十二","二十三","二十四","二十五"];
+const $=id=>document.getElementById(id);
+let idx=0,answers=new Array(Q.length).fill(-1),nickname="",final=null,lock=false;
+$("cover-authors").innerHTML=ORDER.map(k=>'<div><div class="n">'+RESULT[k].name+'</div><div class="d">'+RESULT[k].trait.replace(/ /g,"")+'</div></div>').join("");
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");window.scrollTo({top:0})}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
+$("btn-start").onclick=()=>{nickname=$("nickname").value.trim();idx=0;answers.fill(-1);renderQ();show("s-quiz")};
+function renderQ(){
+  const [text,opts]=Q[idx];
+  $("q-cur").textContent=idx+1;
+  $("q-bar").style.width=(idx/Q.length*100)+"%";
+  $("q-no").textContent="第 "+NUM[idx]+" 题";
+  $("q-text").textContent=text;
+  $("btn-back").disabled=idx===0;
+  const box=$("q-opts");box.innerHTML="";
+  opts.forEach(([label],i)=>{
+    const b=document.createElement("button");b.className="opt"+(answers[idx]===i?" pick":"");
+    b.innerHTML='<span class="key">'+"ABCD"[i]+'</span><span></span>';
+    b.lastChild.textContent=label;
+    b.onclick=()=>{if(lock)return;lock=true;b.blur();answers[idx]=i;
+      box.querySelectorAll(".opt").forEach(x=>x.classList.remove("pick"));b.classList.add("pick");
+      $("q-bar").style.width=((idx+1)/Q.length*100)+"%";
+      setTimeout(()=>{lock=false;idx<Q.length-1?(idx++,renderQ()):analyze()},280)};
+    box.appendChild(b);
+  });
+}
+$("btn-back").onclick=()=>{if(idx>0){idx--;renderQ()}};
+function analyze(){
+  show("s-loading");
+  const tips=["研墨铺纸…","翻阅你的选择…","比对文风图谱…","落笔成章…"];
+  let i=0;$("load-tip").textContent=tips[0];
+  const t=setInterval(()=>{i++;if(i<tips.length)$("load-tip").textContent=tips[i]},620);
+  setTimeout(()=>{clearInterval(t);renderResult()},2600);
+}
+function renderResult(){
+  const score={};ORDER.forEach(k=>score[k]=0);
+  answers.forEach((a,i)=>{const s=Q[i][1][a][1];for(const k in s)score[k]+=s[k]});
+  const ranked=ORDER.slice().sort((x,y)=>score[y]-score[x]);
+  const top3=ranked.slice(0,3),main=top3[0];
+  const total3=top3.reduce((t,k)=>t+score[k],0);
+  const pct={};let assigned=0;
+  top3.forEach(k=>{pct[k]=Math.floor(score[k]/total3*100);assigned+=pct[k]});
+  top3.slice(0,100-assigned).forEach(k=>pct[k]++);
+  const r=RESULT[main];
+  final={main,top3,pct};
+  $("r-author").textContent=r.name;
+  $("r-trait").textContent=r.trait;
+  $("r-title").textContent="「"+r.title+"」";
+  $("r-name").textContent=nickname?nickname+" 的鉴定报告":"鉴定报告 · 仅供娱乐";
+  $("r-desc").textContent=r.desc;
+  $("r-meters").innerHTML='<div class="cap">文 风 构 成</div>'+top3.map((k,i)=>
+    '<div class="meter"><div class="row"><span>'+RESULT[k].name+'型</span><b>'+pct[k]+'%</b></div>'+
+    '<div class="track"><div class="fill f'+i+'" data-w="'+pct[k]+'"></div></div></div>').join("");
+  $("r-tags").innerHTML=r.tags.map(x=>"<span>"+x+"</span>").join("");
+  $("r-books").innerHTML=r.books.map(x=>"<li>"+x+"</li>").join("");
+  $("r-match").textContent=r.match;
+  show("s-result");
+  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"),80));
+}
+$("btn-again").onclick=()=>show("s-cover");
+$("btn-copy").onclick=async()=>{
+  const r=RESULT[final.main];
+  const comp=final.top3.map(k=>RESULT[k].name+"型 "+final.pct[k]+"%").join(" · ");
+  const text="我测出来是"+r.name+"型「"+r.title+"」，文风构成："+comp+"。\n你也来测测你的文学人格像哪位作家👇";
+  try{await navigator.clipboard.writeText(text);toast("文案已复制，去发吧")}
+  catch(e){toast("复制失败，长按结果截图也行")}
+};
+$("btn-save").onclick=()=>{
+  const r=RESULT[final.main],c=document.createElement("canvas");
+  c.width=1080;c.height=1350;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,1080,1350);
+  g.addColorStop(0,"#0e2418");g.addColorStop(.55,"#123324");g.addColorStop(1,"#08120e");
+  x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  const glow=(cx,cy,rad,col)=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,rad);
+    rg.addColorStop(0,col);rg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=rg;x.fillRect(0,0,1080,1350)};
+  glow(900,110,560,"rgba(212,175,55,.42)");glow(110,1260,560,"rgba(63,125,92,.5)");
+  x.strokeStyle="rgba(212,175,55,.55)";x.lineWidth=2;
+  x.beginPath();x.roundRect(46,46,988,1258,44);x.stroke();
+  x.textAlign="center";x.fillStyle="#cdb87a";x.font="600 30px serif";
+  x.fillText("文 学 人 格 鉴 定",540,138);
+  if(nickname){x.fillStyle="#fff";x.font="700 36px sans-serif";x.fillText(nickname+" 的结果",540,202)}
+  const gg=x.createLinearGradient(0,230,0,520);
+  gg.addColorStop(0,"#fff8e1");gg.addColorStop(.6,"#e8c872");gg.addColorStop(1,"#b08d2e");
+  x.fillStyle=gg;x.font="900 190px serif";x.fillText(r.name,540,470);
+  x.fillStyle="#d8e4cf";x.font="34px sans-serif";x.fillText(r.trait,540,540);
+  x.fillStyle="#e8c872";x.font="700 46px sans-serif";x.fillText("「"+r.title+"」",540,622);
+  x.fillStyle="#cdb87a";x.font="28px sans-serif";x.fillText("文 风 构 成",540,706);
+  const cols=["#e8c872","#5da87f","#c2b280"];
+  final.top3.forEach((k,i)=>{
+    const y=772+i*104;
+    x.textAlign="left";x.fillStyle="#fff";x.font="600 34px sans-serif";x.fillText(RESULT[k].name+"型",130,y);
+    x.textAlign="right";x.fillText(final.pct[k]+"%",950,y);
+    x.fillStyle="rgba(255,250,235,.16)";x.beginPath();x.roundRect(130,y+18,820,20,10);x.fill();
+    x.fillStyle=cols[i];x.beginPath();x.roundRect(130,y+18,820*final.pct[k]/100,20,10);x.fill();
+  });
+  x.textAlign="center";x.fillStyle="#efe3c2";x.font="32px sans-serif";
+  x.fillText("推荐书单 "+r.books.join(" "),540,1168);
+  x.fillStyle="#a8b8a4";x.font="28px sans-serif";
+  x.fillText("测测你的文学人格 · 趣味娱乐",540,1248);
+  const a=document.createElement("a");
+  a.download="文学人格-"+r.name+"型.png";a.href=c.toDataURL("image/png");a.click();
+  toast("结果卡已保存");
+};
+</script>
+</body>
+</html>
