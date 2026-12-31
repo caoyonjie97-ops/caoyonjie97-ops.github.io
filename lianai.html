@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>恋爱人格鉴定 · 你是哪种恋人</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--cream:#fff6ec;--paper:#fffdf8;--ink:#4a2c35;--muted:#a07c86;--peach:#ff8fab;--berry:#d64570;--berry-d:#b8325c;--gold:#f2b544;--line:#f3ddda}
+html,body{height:100%}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color:var(--ink);
+background:
+ radial-gradient(circle at 12% 8%,rgba(255,143,171,.28),transparent 34%),
+ radial-gradient(circle at 88% 90%,rgba(242,181,68,.22),transparent 36%),
+ radial-gradient(rgba(214,69,112,.10) 1.6px,transparent 1.7px) 0 0/26px 26px,
+ var(--cream);}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.screen{display:none;flex-direction:column;flex:1;min-height:100dvh}
+.screen.on{display:flex}
+/* ---------- 封面 ---------- */
+#cover{padding:34px 22px 26px;align-items:center;text-align:center;overflow:hidden}
+.badge{display:inline-block;background:var(--berry);color:#fff;font-size:13px;font-weight:700;letter-spacing:3px;
+ padding:7px 16px 7px 19px;border-radius:999px;transform:rotate(-3deg);box-shadow:0 6px 16px rgba(214,69,112,.35)}
+#cover h1{font-size:47px;line-height:1.16;margin-top:20px;font-weight:900;letter-spacing:1px}
+#cover h1 .hl{color:var(--berry);position:relative;white-space:nowrap}
+#cover h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:12px;background:rgba(242,181,68,.45);border-radius:6px;z-index:-1}
+.sub{margin-top:14px;font-size:16px;color:var(--muted);line-height:1.7}
+.preview{width:100%;margin-top:26px;background:rgba(255,253,248,.82);border:2px dashed #f0c6cd;border-radius:26px;
+ padding:20px 18px 16px;transform:rotate(-1.2deg);box-shadow:0 14px 34px rgba(184,50,92,.12);text-align:left}
+.pv-row{display:flex;margin-bottom:12px;align-items:flex-end;gap:8px}
+.pv-row.me{justify-content:flex-end}
+.ava{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+ font-size:16px;color:#fff;background:linear-gradient(135deg,var(--peach),var(--berry));box-shadow:0 4px 10px rgba(214,69,112,.35)}
+.ava.mine{background:linear-gradient(135deg,var(--gold),#ef8f4c)}
+.bub{max-width:74%;padding:11px 15px;font-size:15px;line-height:1.55;border-radius:19px;position:relative;word-break:break-word}
+.bub.them{background:#fff;border:1.5px solid var(--line);border-bottom-left-radius:6px;box-shadow:0 3px 10px rgba(74,44,53,.06)}
+.bub.mine{background:linear-gradient(135deg,#ff9eb6,var(--berry));color:#fff;border-bottom-right-radius:6px;
+ box-shadow:0 6px 16px rgba(214,69,112,.30)}
+.pv-note{text-align:center;font-size:12.5px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+.nick-wrap{width:100%;margin-top:26px;text-align:left}
+.nick-wrap label{font-size:13.5px;color:var(--muted);display:block;margin-bottom:8px;padding-left:6px}
+#nick{width:100%;padding:15px 18px;font-size:16px;border:2px solid var(--line);border-radius:18px;background:#fff;
+ color:var(--ink);outline:none;font-family:inherit}
+#nick:focus{border-color:var(--peach)}
+.big-btn{width:100%;margin-top:16px;padding:17px;border:none;border-radius:999px;cursor:pointer;
+ background:linear-gradient(135deg,#ff9eb6,var(--berry));color:#fff;font-size:18px;font-weight:800;letter-spacing:2px;
+ box-shadow:0 12px 26px rgba(214,69,112,.38);font-family:inherit;transition:transform .15s}
+.big-btn:active{transform:scale(.97)}
+.cover-foot{margin-top:18px;font-size:12.5px;color:var(--muted);line-height:1.8}
+.sticker{position:absolute;font-size:22px;opacity:.85;pointer-events:none}
+/* ---------- 聊天 ---------- */
+#chat-head{position:sticky;top:0;z-index:5;background:rgba(255,246,236,.92);backdrop-filter:blur(8px);
+ border-bottom:1.5px solid var(--line);padding:12px 16px 10px}
+.head-row{display:flex;align-items:center;gap:11px}
+.head-row .ava{width:42px;height:42px;font-size:19px}
+.head-name{font-size:17px;font-weight:800}
+.head-status{font-size:12.5px;color:var(--berry);margin-top:1px;min-height:16px}
+.head-prog{margin-left:auto;text-align:right}
+.head-prog .n{font-size:14px;font-weight:800;color:var(--berry)}
+.head-prog .t{font-size:11.5px;color:var(--muted)}
+#prog-bar{height:7px;background:#f6e0dc;border-radius:99px;margin-top:10px;overflow:hidden}
+#prog-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--peach),var(--berry));transition:width .5s ease}
+#msgs{flex:1;padding:20px 16px 14px;display:flex;flex-direction:column;overflow-y:auto}
+.day-tag{align-self:center;background:rgba(160,124,134,.16);color:var(--muted);font-size:12px;
+ padding:4px 14px;border-radius:999px;margin-bottom:18px}
+.msg-row{display:flex;gap:8px;margin-bottom:14px;align-items:flex-end;animation:pop .38s cubic-bezier(.2,1.4,.4,1)}
+.msg-row.me{justify-content:flex-end}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+.typing{display:inline-flex;gap:5px;padding:14px 16px;background:#fff;border:1.5px solid var(--line);
+ border-radius:19px;border-bottom-left-radius:6px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--peach);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+#reply-zone{position:sticky;bottom:0;background:rgba(255,246,236,.94);backdrop-filter:blur(8px);
+ border-top:1.5px solid var(--line);padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+.reply-hint{font-size:12.5px;color:var(--muted);margin:0 4px 9px;letter-spacing:1px}
+.opt{display:block;width:100%;text-align:left;padding:13px 16px;margin-bottom:9px;font-size:15.5px;line-height:1.5;
+ background:#fff;border:2px solid #f3cdd4;border-radius:19px;border-bottom-right-radius:7px;color:var(--ink);
+ cursor:pointer;font-family:inherit;transition:all .15s;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.opt:active{background:#ffeef2;border-color:var(--peach);transform:scale(.985)}
+.opt:disabled{opacity:.55}
+.fake-input{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.fake-input .box{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:11px 16px}
+.fake-input .send{width:40px;height:40px;border-radius:50%;background:var(--berry);color:#fff;flex:none;
+ display:flex;align-items:center;justify-content:center;font-size:17px}
+/* ---------- 结果 ---------- */
+#result{padding:26px 18px 34px;overflow-y:auto}
+.res-badge{align-self:center}
+#conclusion{background:var(--paper);border:2px solid #f0c6cd;border-radius:28px;padding:28px 24px 24px;margin-top:18px;
+ box-shadow:0 18px 40px rgba(184,50,92,.14);position:relative;overflow:hidden;text-align:center}
+#conclusion::before{content:"";position:absolute;inset:0 0 auto 0;height:9px;
+ background:repeating-linear-gradient(90deg,var(--peach) 0 18px,var(--gold) 18px 36px,#fff 36px 54px)}
+.res-who{font-size:14px;color:var(--muted);letter-spacing:2px;margin-top:6px}
+.res-type{font-size:41px;font-weight:900;color:var(--berry);margin-top:8px;line-height:1.2}
+.res-title{font-size:16px;font-weight:700;margin-top:6px}
+.heart-box{margin-top:20px;background:#fff1f3;border-radius:20px;padding:16px 18px;text-align:left}
+.heart-top{display:flex;justify-content:space-between;align-items:baseline}
+.heart-top .lb{font-size:14px;font-weight:800;letter-spacing:2px}
+.heart-top .vl{font-size:27px;font-weight:900;color:var(--berry)}
+#heart-bar{height:13px;background:#f8dbe0;border-radius:99px;margin-top:10px;overflow:hidden}
+#heart-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--peach),var(--berry));transition:width 1.1s cubic-bezier(.2,.8,.3,1)}
+.heart-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.res-desc{margin-top:19px;font-size:15.5px;line-height:1.85;text-align:left}
+.kws{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.kw{background:#ffeef2;color:var(--berry-d);font-size:13.5px;font-weight:700;padding:7px 15px;border-radius:999px;
+ border:1.5px dashed #f0aebe}
+.res-grid{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.res-cell{background:#fff8ee;border:1.5px solid #f3e2c8;border-radius:18px;padding:14px 15px}
+.res-cell .lb{font-size:12px;color:var(--muted);letter-spacing:2px}
+.res-cell .vl{font-size:16.5px;font-weight:800;margin-top:5px;line-height:1.45}
+.res-cell .sm{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6}
+.tips{margin-top:12px;background:#fff8ee;border:1.5px solid #f3e2c8;border-radius:18px;padding:14px 16px;text-align:left}
+.tips .lb{font-size:12px;color:var(--muted);letter-spacing:2px}
+.tips .vl{font-size:14.5px;line-height:1.75;margin-top:5px}
+.res-btns{margin-top:20px;display:flex;flex-direction:column;gap:11px}
+.ghost-btn{width:100%;padding:15px;border-radius:999px;cursor:pointer;font-size:16px;font-weight:800;letter-spacing:1px;
+ background:#fff;border:2px solid #f0aebe;color:var(--berry-d);font-family:inherit;transition:transform .15s}
+.ghost-btn:active{transform:scale(.97)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:rgba(74,44,53,.92);color:#fff;
+ font-size:14px;padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s;z-index:50;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.record-title{margin:28px 4px 14px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:10px}
+.record-title::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,#f0c6cd 0 8px,transparent 8px 16px)}
+#record{background:rgba(255,253,248,.75);border:2px dashed #f0c6cd;border-radius:26px;padding:20px 16px 8px}
+.res-foot{text-align:center;font-size:12.5px;color:var(--muted);line-height:1.9;margin-top:22px}
+</style>
+</head>
+<body>
+<div id="app">
+
+ <!-- 封面 -->
+ <section id="cover" class="screen on">
+  <span class="sticker" style="top:96px;left:20px;transform:rotate(-14deg)">💌</span>
+  <span class="sticker" style="top:150px;right:24px;transform:rotate(12deg)">🌸</span>
+  <span class="sticker" style="top:430px;left:14px;transform:rotate(10deg)">✨</span>
+  <div class="badge">恋 爱 人 格 鉴 定</div>
+  <h1>聊 16 句<br>测你是哪种<span class="hl">恋人</span></h1>
+  <p class="sub">对方正在给你发消息<br>凭直觉回，别想太久</p>
+  <div class="preview">
+   <div class="pv-row"><div class="ava">♥</div><div class="bub them">聊了这么久，你觉得我们现在算什么？</div></div>
+   <div class="pv-row me"><div class="bub mine">算我喜欢你，想正式在一起</div><div class="ava mine">我</div></div>
+   <div class="pv-note">— 你的回复，藏着你的恋爱人格 —</div>
+  </div>
+  <div class="nick-wrap">
+   <label>你的昵称（选填，会出现在结果卡上）</label>
+   <input id="nick" maxlength="10" placeholder="比如：小满">
+  </div>
+  <button class="big-btn" id="btn-start">开始聊天 ♥</button>
+  <p class="cover-foot">16 句聊天 · 约 2 分钟 · 结果可保存分享<br>趣味测试仅供娱乐，不构成心理或医学诊断</p>
+ </section>
+
+ <!-- 聊天 -->
+ <section id="chat" class="screen">
+  <div id="chat-head">
+   <div class="head-row">
+    <div class="ava">♥</div>
+    <div><div class="head-name">心动对象</div><div class="head-status" id="status">在线</div></div>
+    <div class="head-prog"><div class="n" id="prog-n">第 1 / 16 句</div><div class="t">恋爱人格鉴定中</div></div>
+   </div>
+   <div id="prog-bar"><div id="prog-fill"></div></div>
+  </div>
+  <div id="msgs"><div class="day-tag">今天 · 心动聊天</div></div>
+  <div id="reply-zone">
+   <div class="reply-hint" id="reply-hint">选一条回复发过去 ↓</div>
+   <div id="opts"></div>
+   <div class="fake-input" id="fake-input" style="display:none">
+    <div class="box">对方正在输入…</div><div class="send">♥</div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 结果 -->
+ <section id="result" class="screen">
+  <div class="badge res-badge">鉴 定 结 论</div>
+  <div id="conclusion">
+   <div class="res-who" id="res-who">你的恋爱人格是</div>
+   <div class="res-type" id="res-type"></div>
+   <div class="res-title" id="res-title"></div>
+   <div class="heart-box">
+    <div class="heart-top"><span class="lb">♥ 心动指数</span><span class="vl" id="heart-val">0%</span></div>
+    <div id="heart-bar"><div id="heart-fill"></div></div>
+    <div class="heart-note" id="heart-note"></div>
+   </div>
+   <p class="res-desc" id="res-desc"></p>
+   <div class="kws" id="res-kws"></div>
+   <div class="res-grid">
+    <div class="res-cell"><div class="lb">最合拍的类型</div><div class="vl" id="res-match"></div><div class="sm" id="res-match-sm"></div></div>
+    <div class="res-cell"><div class="lb">你的恋爱超能力</div><div class="vl" id="res-power"></div><div class="sm" id="res-power-sm"></div></div>
+   </div>
+   <div class="tips"><div class="lb">相处小贴士</div><div class="vl" id="res-tips"></div></div>
+  </div>
+  <div class="res-btns">
+   <button class="big-btn" id="btn-save" style="margin-top:0">保存结果卡</button>
+   <button class="ghost-btn" id="btn-copy">复制分享文案</button>
+   <button class="ghost-btn" id="btn-again">再聊一次</button>
+  </div>
+  <div class="record-title">刚才的聊天记录</div>
+  <div id="record"></div>
+  <p class="res-foot">趣味测试仅供娱乐，不构成心理或医学诊断<br>把结果卡发给对方，看看你们合不合拍</p>
+ </section>
+
+</div>
+<div id="toast"></div>
+
+<script>
+const TYPES=[
+ {name:"直球选手型",title:"喜欢就说出口，从不绕弯子",
+  desc:"你的喜欢藏不住，也不想藏。想见就约、想夸就夸、想确认关系就直接问出口。跟你谈恋爱最大的好处是踏实：不用猜、不用试探，你的心意永远明码标价。偶尔太直接会吓到慢热的人，但你的真诚，最后总能把人打动。",
+  kws:["坦荡","行动派","不猜心"],match:1,matchSm:"你的热烈，刚好被温柔接住",
+  power:"表白成功率",powerSm:"敢开口的人，先赢一半",
+  tips:"直球是优点，但给对方留一点心跳的空白，惊喜感会更强。"},
+ {name:"温柔守护型",title:"把喜欢藏进每一个细节里",
+  desc:"你表达喜欢的方式是照顾：记得对方随口提的小事，天冷提醒加衣，低落时安安静静陪着。你不抢风头，却是让人最有安全感的那种恋人。被你喜欢的人，日子会过得特别稳、特别暖。",
+  kws:["细腻","靠谱","安全感"],match:5,matchSm:"小太阳的热情，正好照亮你的温柔",
+  power:"治愈力",powerSm:"不开心时第一个想找你",
+  tips:"别只顾着照顾对方，你的需求也值得被认真听见，偶尔撒个娇吧。"},
+ {name:"傲娇别扭型",title:"嘴上说不要，心里早就投降",
+  desc:"你的喜欢是反着说的：越在意越装不在乎，嘴硬得要命，行动却比谁都诚实。存了对方的照片、记得所有小事，就是不肯先开口。这种别扭反而最让人上头——被你偏爱的人，知道那是独一份的。",
+  kws:["嘴硬心软","独一份偏爱","反差萌"],match:5,matchSm:"黏人的热情，专治你的口是心非",
+  power:"反差魅力",powerSm:"越别扭，越让人想靠近",
+  tips:"偶尔把真心话说出口，对方会开心一整天，别总让猜。"},
+ {name:"浪漫仪式型",title:"把普通日子过成纪念日",
+  desc:"你相信仪式感就是爱本身：日落要一起看，节日要有惊喜，一句晚安都要说得不一样。跟你在一起，生活自动加了滤镜，普通的一天也能被你过成值得纪念的一天。你是天生的氛围制造机。",
+  kws:["仪式感","氛围感","懂浪漫"],match:1,matchSm:"你的浪漫落地成踏实的幸福",
+  power:"氛围制造",powerSm:"平淡日子经你手就发光",
+  tips:"浪漫之外也聊聊柴米油盐，长久的关系两种都要有。"},
+ {name:"理性克制型",title:"爱得清醒，也爱得长久",
+  desc:"你不冲动、不上头，喜欢一个人会先看清、再靠近。吵架先冷静，承诺说到做到，你的爱不轰轰烈烈，却细水长流。跟你谈恋爱像坐稳稳的船，风浪再大也不慌，这份清醒其实特别珍贵。",
+  kws:["清醒","有分寸","长情"],match:3,matchSm:"浪漫的人，带你偶尔任性一次",
+  power:"情绪稳定",powerSm:"天大的事到你这都稳得住",
+  tips:"偶尔放下理性冲动一次，为喜欢的人破例，也是一种浪漫。"},
+ {name:"黏人小太阳型",title:"热情满格，陪伴拉满",
+  desc:"你的喜欢是24小时在线的：消息秒回、分享欲爆棚、恨不得把一天的快乐都分给对方。跟你在一起永远不会无聊，你的热情像小太阳，照到哪里哪里暖。被你黏着的人，嘴上嫌烦，心里其实甜得很。",
+  kws:["热情","分享欲","陪伴感"],match:4,matchSm:"克制的人，给你稳稳的安全感",
+  power:"快乐感染",powerSm:"你的开心会传染给身边人",
+  tips:"给彼此留一点独处空间，距离感会让想念更浓。"}
+];
+/* 每轮: 对方消息 + 3条回复 [文案, 主型, 副型, 心动分1-3] */
+const ROUNDS=[
+ ["嗨，刚看到你发的照片，这家咖啡馆我也去过，你常去吗？",[
+  ["偶尔去，下次一起？",0,5,3],["去过几次，那里很安静，适合聊天",1,4,2],["怎么，想约我啊？",2,3,2]]],
+ ["今天加班到好晚，累瘫了……",[
+  ["辛苦啦，我陪你聊会儿再睡",5,1,3],["先吃点东西，早点休息别熬夜",4,1,1],["给你点杯热牛奶，算我隔空抱抱",3,2,3]]],
+ ["周末你一般都怎么过？",[
+  ["逛展看日落，生活要有仪式感",3,4,2],["提前排好计划，运动学习各一半",4,0,1],["跟喜欢的人待着，做什么都行",5,3,3]]],
+ ["我新换了头像，你觉得怎么样？",[
+  ["好看，我盯着看了好几遍",0,3,3],["还行吧，也就比之前好看一点",2,0,2],["很适合你，笑起来特别温暖",1,2,2]]],
+ ["下雨了，我没带伞，在公司楼下躲雨呢",[
+  ["别淋雨，我给你叫辆车到楼下",1,0,3],["等我！我带伞去接你",5,0,3],["先去便利店买把伞，别感冒",4,2,1]]],
+ ["你喜欢什么类型的电影？",[
+  ["爱情片，看到心动桥段会记很久",3,2,2],["悬疑片，逻辑严密的最过瘾",4,2,1],["你推荐的我都看，陪你看最重要",0,5,3]]],
+ ["刚才跟朋友吃饭，他们都问我最近是不是有情况",[
+  ["那你怎么说的？哼，别乱讲",2,5,2],["就说有啊，正在追一个很好的人",0,3,3],["别有压力，按你舒服的节奏来",1,4,2]]],
+ ["我做的菜翻车了，卖相惨不忍睹",[
+  ["发我看看，我闭眼夸",5,3,3],["第一次做成这样已经很棒了",1,4,2],["啧，下次还是我来做吧",2,1,2]]],
+ ["明天降温，记得多穿点",[
+  ["你也是，围巾手套都备好",4,1,2],["知道啦，你这是在关心我对不对",5,2,3],["冷天最适合一起喝热可可了",3,0,3]]],
+ ["你生气的时候会怎么办？",[
+  ["先冷静，想清楚再好好沟通",4,0,1],["不说话，等你来哄我",2,5,2],["直接说出来，不想跟你冷战",0,4,2]]],
+ ["想去看海了，一个人去总觉得少点什么",[
+  ["海边日落，要和重要的人一起看",3,0,3],["少了我。走，这周末就去",0,5,3],["我陪你去，行程我来慢慢安排",1,3,3]]],
+ ["你手机里存我的照片了吗？",[
+  ["才没有……就存了一张",2,3,3],["存了好多，聊天背景都是你",5,0,3],["存了，每次看到都会笑",3,1,3]]],
+ ["工作上被领导批评了，心情有点低落",[
+  ["你已经很努力了，我听你慢慢说",1,2,3],["先复盘问题，明天一起想办法",4,1,1],["不许难过，我给你讲个笑话",5,1,2]]],
+ ["纪念日你觉得重要吗？",[
+  ["重要，每一年都值得好好庆祝",3,2,3],["心意比形式重要，量力而行就好",4,1,1],["重要，到时候我肯定给你惊喜",0,3,3]]],
+ ["如果我半夜睡不着给你发消息，你会回吗？",[
+  ["当然，你的消息我都秒回",5,1,3],["看心情……大概率会回吧",2,5,2],["会回的，陪你聊到困为止",1,4,3]]],
+ ["聊了这么久，你觉得我们现在算什么？",[
+  ["算我喜欢你，想正式在一起",0,3,3],["你说算什么……反正不许跑",2,5,3],["算故事的开始，下一章一起写",3,4,3]]]
+];
+
+const $=id=>document.getElementById(id);
+let nick="",round=0,scores=[0,0,0,0,0,0],heartSum=0,final=null,busy=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");window.scrollTo(0,0)}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1800)}
+function bubble(text,me,parent){
+ const row=document.createElement("div");row.className="msg-row"+(me?" me":"");
+ const ava=document.createElement("div");ava.className="ava"+(me?" mine":"");ava.textContent=me?"我":"♥";
+ const bub=document.createElement("div");bub.className="bub "+(me?"mine":"them");bub.textContent=text;
+ if(me){row.append(bub,ava)}else{row.append(ava,bub)}
+ (parent||$("msgs")).appendChild(row);return row;
+}
+function scrollMsgs(){const m=$("msgs");requestAnimationFrame(()=>{m.scrollTop=m.scrollHeight;window.scrollTo(0,document.body.scrollHeight)})}
+function setProg(){
+ $("prog-n").textContent="第 "+Math.min(round+1,16)+" / 16 句";
+ $("prog-fill").style.width=(round/16*100)+"%";
+}
+async function partnerSay(text){
+ $("status").textContent="对方正在输入…";
+ $("opts").innerHTML="";$("reply-hint").style.display="none";$("fake-input").style.display="flex";
+ const row=document.createElement("div");row.className="msg-row";
+ row.innerHTML='<div class="ava">♥</div><div class="typing"><i></i><i></i><i></i></div>';
+ $("msgs").appendChild(row);scrollMsgs();
+ await wait(750+Math.random()*450);
+ row.remove();bubble(text,false);scrollMsgs();
+ $("status").textContent="在线";
+}
+function showOpts(){
+ const zone=$("opts");zone.innerHTML="";
+ $("fake-input").style.display="none";$("reply-hint").style.display="block";
+ ROUNDS[round][1].forEach((opt,i)=>{
+  const b=document.createElement("button");b.className="opt";b.textContent=opt[0];
+  b.style.animationDelay=(i*0.09)+"s";
+  b.onclick=()=>choose(opt,b);
+  zone.appendChild(b);
+ });
+ scrollMsgs();
+}
+async function choose(opt,btn){
+ if(busy)return;busy=true;
+ document.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+ scores[opt[1]]+=2;scores[opt[2]]+=1;heartSum+=opt[3];
+ bubble(opt[0],true);scrollMsgs();
+ round++;setProg();
+ await wait(520);
+ if(round>=16){finish();busy=false;return}
+ await partnerSay(ROUNDS[round][0]);
+ showOpts();busy=false;
+}
+function finish(){
+ const order=scores.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]);
+ const main=order[0][1];
+ /* 心动指数:16轮每轮1-3分,总分16-48,映射到66-98 */
+ const heart=Math.round(66+(heartSum-16)/(48-16)*32);
+ final={main,heart};
+ const r=TYPES[main];
+ $("res-who").textContent=(nick?nick+" 的":"你的")+"恋爱人格是";
+ $("res-type").textContent=r.name;
+ $("res-title").textContent="「"+r.title+"」";
+ $("res-desc").textContent=r.desc;
+ $("res-kws").innerHTML=r.kws.map(k=>'<span class="kw">'+k+"</span>").join("");
+ $("res-match").textContent=TYPES[r.match].name;
+ $("res-match-sm").textContent=r.matchSm;
+ $("res-power").textContent=r.power;
+ $("res-power-sm").textContent=r.powerSm;
+ $("res-tips").textContent=r.tips;
+ $("heart-note").textContent=heart>=90?"心动拉满，这聊天聊得火花四溅":
+   heart>=82?"心动信号很强，对方很难不心动":
+   heart>=74?"心动在升温，再主动一点就满格":"心动含蓄内敛，慢热但长情";
+ /* 聊天记录回看 */
+ const rec=$("record");rec.innerHTML="";
+ document.querySelectorAll("#msgs .msg-row").forEach(row=>{
+  const me=row.classList.contains("me");
+  bubble(row.querySelector(".bub").textContent,me,rec);
+ });
+ show("result");
+ /* 心动指数动画 */
+ let cur=0;const target=heart;
+ const iv=setInterval(()=>{cur+=2;if(cur>=target){cur=target;clearInterval(iv)}
+  $("heart-val").textContent=cur+"%";$("heart-fill").style.width=cur+"%";},34);
+}
+$("btn-start").onclick=async()=>{
+ nick=$("nick").value.trim();
+ round=0;scores=[0,0,0,0,0,0];heartSum=0;final=null;
+ $("msgs").innerHTML='<div class="day-tag">今天 · 心动聊天</div>';
+ show("chat");setProg();
+ await wait(350);
+ await partnerSay(ROUNDS[0][0]);
+ showOpts();
+};
+$("btn-again").onclick=()=>show("cover");
+$("btn-copy").onclick=async()=>{
+ if(!final)return;const r=TYPES[final.main];
+ const text="我测出来是"+r.name+"「"+r.title+"」，心动指数"+final.heart+"%！聊16句就能测出你是哪种恋人，你也来聊聊，看看我们合不合拍。";
+ try{await navigator.clipboard.writeText(text);toast("分享文案已复制")}
+ catch(e){
+  const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+  ta.select();document.execCommand("copy");ta.remove();toast("分享文案已复制");
+ }
+};
+$("btn-save").onclick=()=>{
+ if(!final)return;const r=TYPES[final.main];
+ const c=document.createElement("canvas");c.width=900;c.height=1240;
+ const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,0,1240);g.addColorStop(0,"#fff6ec");g.addColorStop(1,"#ffe9ee");
+ x.fillStyle=g;x.fillRect(0,0,900,1240);
+ x.fillStyle="#d64570";x.beginPath();x.roundRect(300,56,300,58,29);x.fill();
+ x.fillStyle="#fff";x.font="bold 27px 'PingFang SC','Microsoft YaHei',sans-serif";x.textAlign="center";
+ x.fillText("恋 爱 人 格 鉴 定",450,95);
+ x.fillStyle="#a07c86";x.font="28px 'PingFang SC','Microsoft YaHei',sans-serif";
+ x.fillText((nick?nick+" 的":"你的")+"恋爱人格是",450,188);
+ x.fillStyle="#d64570";x.font="900 84px 'PingFang SC','Microsoft YaHei',sans-serif";
+ x.fillText(r.name,450,292);
+ x.fillStyle="#4a2c35";x.font="bold 32px 'PingFang SC','Microsoft YaHei',sans-serif";
+ x.fillText("「"+r.title+"」",450,352);
+ /* 心动指数 */
+ x.fillStyle="#fff1f3";x.beginPath();x.roundRect(90,398,720,150,30);x.fill();
+ x.fillStyle="#4a2c35";x.font="bold 28px 'PingFang SC','Microsoft YaHei',sans-serif";x.textAlign="left";
+ x.fillText("♥ 心动指数",130,456);
+ x.fillStyle="#d64570";x.font="900 52px 'PingFang SC','Microsoft YaHei',sans-serif";x.textAlign="right";
+ x.fillText(final.heart+"%",770,462);
+ x.fillStyle="#f8dbe0";x.beginPath();x.roundRect(130,488,640,24,12);x.fill();
+ const hg=x.createLinearGradient(130,0,770,0);hg.addColorStop(0,"#f2b544");hg.addColorStop(1,"#d64570");
+ x.fillStyle=hg;x.beginPath();x.roundRect(130,488,640*final.heart/100,24,12);x.fill();
+ /* 描述 */
+ x.fillStyle="#4a2c35";x.font="30px 'PingFang SC','Microsoft YaHei',sans-serif";x.textAlign="left";
+ let line="",ly=622;
+ for(const ch of r.desc){
+  if(x.measureText(line+ch).width>700){x.fillText(line,100,ly);ly+=48;line=ch}else line+=ch;
+ }
+ if(line){x.fillText(line,100,ly);ly+=48}
+ /* 关键词 */
+ ly+=16;let kx=100;x.font="bold 27px 'PingFang SC','Microsoft YaHei',sans-serif";
+ r.kws.forEach(k=>{
+  const w=x.measureText(k).width+52;
+  x.fillStyle="#ffeef2";x.beginPath();x.roundRect(kx,ly-38,w,54,27);x.fill();
+  x.strokeStyle="#f0aebe";x.setLineDash([6,5]);x.lineWidth=2;x.stroke();x.setLineDash([]);
+  x.fillStyle="#b8325c";x.textAlign="center";x.fillText(k,kx+w/2,ly);kx+=w+18;
+ });
+ x.textAlign="left";ly+=74;
+ x.fillStyle="#a07c86";x.font="25px 'PingFang SC','Microsoft YaHei',sans-serif";
+ x.fillText("最合拍的类型",100,ly);
+ x.fillStyle="#4a2c35";x.font="bold 34px 'PingFang SC','Microsoft YaHei',sans-serif";
+ x.fillText(TYPES[r.match].name,100,ly+50);
+ x.fillStyle="#a07c86";x.font="25px 'PingFang SC','Microsoft YaHei',sans-serif";
+ x.fillText("恋爱超能力 · "+r.power,100,ly+112);
+ x.textAlign="center";x.font="24px 'PingFang SC','Microsoft YaHei',sans-serif";
+ x.fillText("聊 16 句，测你是哪种恋人 · 趣味测试仅供娱乐",450,1188);
+ const a=document.createElement("a");
+ a.download="恋爱人格-"+r.name+".png";a.href=c.toDataURL("image/png");a.click();
+ toast("结果卡已保存");
+};
+</script>
+</body>
+</html>
